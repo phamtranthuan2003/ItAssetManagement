@@ -7,7 +7,7 @@
             <?= renderTicketStatusBadge($ticket['status']) ?>
         </h4>
         <div class="subtitle">
-            Ngày lập: <?= formatDate($ticket['ticket_date']) ?> &bull; Người lập phiếu: <strong><?= e($ticket['creator_name']) ?></strong>
+            Ngày lập: <?= formatDate($ticket['ticket_date']) ?> &bull; Người lập phiếu: <strong><?= e($ticket['creator_name'] ?? 'Tài khoản đã xóa') ?></strong>
         </div>
     </div>
     <div class="d-flex gap-2">

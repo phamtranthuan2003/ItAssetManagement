@@ -178,7 +178,7 @@
                             </span>
                         </td>
                         <td><?= renderTicketStatusBadge($t['status']) ?></td>
-                        <td><small class="text-muted"><?= e($t['creator_name']) ?></small></td>
+                        <td><small class="text-muted"><?= e($t['creator_name'] ?? 'Tài khoản đã xóa') ?></small></td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= url('tickets/' . $t['id']) ?>" class="btn btn-outline-secondary" title="Xem chi tiết">

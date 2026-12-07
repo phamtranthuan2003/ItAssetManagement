@@ -84,10 +84,18 @@ class User extends Model {
     }
 
     /**
-     * Deactivate an account while preserving user references in audit history.
+     * Khóa hoặc mở khóa tài khoản (giữ nguyên lịch sử thao tác).
      */
-    public function deactivate(int $id): bool {
-        $sql = "UPDATE {$this->table} SET status = 0 WHERE id = :id";
+    public function setStatus(int $id, int $status): bool {
+        $sql = "UPDATE {$this->table} SET status = :status WHERE id = :id";
+        return (bool)$this->query($sql, ['status' => $status, 'id' => $id]);
+    }
+
+    /**
+     * Xóa vĩnh viễn tài khoản khỏi hệ thống.
+     */
+    public function hardDelete(int $id): bool {
+        $sql = "DELETE FROM {$this->table} WHERE id = :id";
         return (bool)$this->query($sql, ['id' => $id]);
     }
 

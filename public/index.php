@@ -94,6 +94,7 @@ $router->post('maintenance/{id}/status', 'MaintenanceController@updateStatus');
 $router->get('users', 'UserController@index');
 $router->post('users/store', 'UserController@store');
 $router->post('users/{id}/update', 'UserController@update');
+$router->post('users/{id}/toggle-status', 'UserController@toggleStatus');
 $router->post('users/{id}/delete', 'UserController@delete');
 
 // ==========================================

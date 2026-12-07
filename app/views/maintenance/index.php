@@ -103,7 +103,7 @@
                         <td><?= formatDate($r['end_date']) ?></td>
                         <td><strong class="text-dark"><?= formatMoney($r['cost']) ?></strong></td>
                         <td><?= e($r['provider'] ?? 'Nội bộ') ?></td>
-                        <td><?= e($r['creator_name']) ?></td>
+                        <td><?= e($r['creator_name'] ?? 'Tài khoản đã xóa') ?></td>
                         <td>
                             <div class="small text-secondary" style="max-width: 250px;"><?= e($r['description']) ?></div>
                         </td>

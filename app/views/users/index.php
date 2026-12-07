@@ -20,7 +20,7 @@
                     <th>Vai trò / Quyền hạn</th>
                     <th>Trạng thái</th>
                     <th>Ngày tạo</th>
-                    <th class="text-end" style="width: 120px;">Hành động</th>
+                    <th class="text-end" style="width: 150px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,10 +54,20 @@
                                 <i class="bi bi-shield-lock"></i>
                             </span>
                             <?php endif; ?>
+
                             <?php if ((int)$u['id'] !== Auth::id() && (int)$u['id'] !== 6): ?>
-                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteUserModal<?= $u['id'] ?>" title="Xóa">
-                                <i class="bi bi-trash"></i>
-                            </button>
+                                <?php if ($u['status'] == 1): ?>
+                                <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#lockUserModal<?= $u['id'] ?>" title="Khóa tài khoản">
+                                    <i class="bi bi-lock"></i>
+                                </button>
+                                <?php else: ?>
+                                <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#unlockUserModal<?= $u['id'] ?>" title="Mở khóa tài khoản">
+                                    <i class="bi bi-unlock"></i>
+                                </button>
+                                <?php endif; ?>
+                                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteUserModal<?= $u['id'] ?>" title="Xóa vĩnh viễn">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             <?php endif; ?>
                         </div>
 
@@ -119,23 +129,81 @@
                         </div>
                         <?php endif; ?>
 
-                        <!-- Modal Xóa -->
                         <?php if ((int)$u['id'] !== Auth::id() && (int)$u['id'] !== 6): ?>
+                        <!-- Modal Khóa tài khoản -->
+                        <?php if ($u['status'] == 1): ?>
+                        <div class="modal fade text-start" id="lockUserModal<?= $u['id'] ?>" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form action="<?= url('users/' . $u['id'] . '/toggle-status') ?>" method="POST">
+                                        <?= csrf_field() ?>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title text-warning-emphasis"><i class="bi bi-lock me-2"></i>Khóa tài khoản</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Khóa tài khoản <strong><?= e($u['username']) ?></strong> (<?= e($u['fullname']) ?>)?
+                                            Người dùng sẽ không thể đăng nhập, nhưng dữ liệu và lịch sử thao tác vẫn được giữ nguyên. Bạn có thể mở khóa lại sau.
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                            <button type="submit" class="btn btn-warning">Khóa tài khoản</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <?php else: ?>
+                        <!-- Modal Mở khóa tài khoản -->
+                        <div class="modal fade text-start" id="unlockUserModal<?= $u['id'] ?>" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form action="<?= url('users/' . $u['id'] . '/toggle-status') ?>" method="POST">
+                                        <?= csrf_field() ?>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title text-success"><i class="bi bi-unlock me-2"></i>Mở khóa tài khoản</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Mở khóa tài khoản <strong><?= e($u['username']) ?></strong> (<?= e($u['fullname']) ?>)?
+                                            Người dùng sẽ có thể đăng nhập lại bình thường.
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                            <button type="submit" class="btn btn-success">Mở khóa</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+
+                        <!-- Modal Xóa vĩnh viễn -->
                         <div class="modal fade text-start" id="deleteUserModal<?= $u['id'] ?>" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
                                     <form action="<?= url('users/' . $u['id'] . '/delete') ?>" method="POST">
                                         <?= csrf_field() ?>
                                         <div class="modal-header">
-                                            <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Khóa tài khoản</h5>
+                                            <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xóa vĩnh viễn tài khoản</h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body">
-                                            Bạn có chắc chắn muốn khóa tài khoản <strong><?= e($u['username']) ?></strong> (<?= e($u['fullname']) ?>)? Lịch sử thao tác sẽ được giữ lại.
+                                            <p class="mb-2">
+                                                Bạn có chắc chắn muốn <strong>xóa vĩnh viễn</strong> tài khoản
+                                                <strong><?= e($u['username']) ?></strong> (<?= e($u['fullname']) ?>)?
+                                            </p>
+                                            <div class="alert alert-danger py-2 mb-2 small">
+                                                <i class="bi bi-info-circle me-1"></i>Hành động này không thể hoàn tác.
+                                                Phiếu và lịch sử thao tác đã tạo vẫn được giữ lại, phần người thực hiện sẽ hiển thị "Tài khoản đã xóa".
+                                            </div>
+                                            <div class="small text-muted">
+                                                Nếu chỉ muốn tạm ngưng sử dụng, hãy chọn nút <i class="bi bi-lock"></i> Khóa tài khoản thay vì xóa.
+                                            </div>
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                                            <button type="submit" class="btn btn-danger">Khóa tài khoản</button>
+                                            <button type="submit" class="btn btn-danger">Xóa vĩnh viễn</button>
                                         </div>
                                     </form>
                                 </div>

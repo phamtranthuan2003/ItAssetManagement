@@ -48,7 +48,7 @@ class Maintenance extends Model {
         $sql = "SELECT m.*, d.device_code, d.type, d.brand, d.model, u.fullname AS creator_name
                 FROM {$this->table} m
                 JOIN devices d ON m.device_id = d.id
-                JOIN users u ON m.created_by = u.id
+                LEFT JOIN users u ON m.created_by = u.id
                 {$whereClause}
                 ORDER BY m.start_date DESC, m.id DESC";
 
@@ -68,7 +68,7 @@ class Maintenance extends Model {
     public function getByDeviceId(int $deviceId): array {
         $sql = "SELECT m.*, u.fullname AS creator_name
                 FROM {$this->table} m
-                JOIN users u ON m.created_by = u.id
+                LEFT JOIN users u ON m.created_by = u.id
                 WHERE m.device_id = :device_id
                 ORDER BY m.start_date DESC, m.id DESC";
 
@@ -82,7 +82,7 @@ class Maintenance extends Model {
         $sql = "SELECT m.*, d.device_code, d.type, d.brand, d.model, u.fullname AS creator_name
                 FROM {$this->table} m
                 JOIN devices d ON m.device_id = d.id
-                JOIN users u ON m.created_by = u.id
+                LEFT JOIN users u ON m.created_by = u.id
                 WHERE m.id = :id LIMIT 1";
 
         return $this->fetch($sql, ['id' => $id]);

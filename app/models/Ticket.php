@@ -35,7 +35,7 @@ class Ticket extends Model {
                        td.name AS to_department_name,
                        (SELECT COUNT(*) FROM ticket_details WHERE ticket_id = t.id) AS device_count
                 FROM {$this->table} t
-                JOIN users u ON t.created_by = u.id
+                LEFT JOIN users u ON t.created_by = u.id
                 LEFT JOIN employees fe ON t.from_employee_id = fe.id
                 LEFT JOIN employees te ON t.to_employee_id = te.id
                 LEFT JOIN departments fd ON t.from_department_id = fd.id
@@ -95,7 +95,7 @@ class Ticket extends Model {
                        fd.name AS from_department_name, fd.code AS from_department_code,
                        td.name AS to_department_name, td.code AS to_department_code
                 FROM {$this->table} t
-                JOIN users u ON t.created_by = u.id
+                LEFT JOIN users u ON t.created_by = u.id
                 LEFT JOIN employees fe ON t.from_employee_id = fe.id
                 LEFT JOIN employees te ON t.to_employee_id = te.id
                 LEFT JOIN departments fd ON t.from_department_id = fd.id

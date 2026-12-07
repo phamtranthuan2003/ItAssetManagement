@@ -263,7 +263,7 @@
                     <span class="timeline-dot"></span>
                     <div class="d-flex justify-content-between align-items-baseline">
                         <div>
-                            <strong class="text-dark"><?= e($item['performer_name']) ?></strong>
+                            <strong class="text-dark"><?= e($item['performer_name'] ?? 'Tài khoản đã xóa') ?></strong>
                             <?php if (!empty($item['ticket_code'])): ?>
                                 &bull; <a href="<?= url('tickets/' . $item['ticket_id']) ?>" class="badge bg-primary-subtle text-primary text-decoration-none">
                                     Phiếu: <?= e($item['ticket_code']) ?>

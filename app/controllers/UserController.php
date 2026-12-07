@@ -143,7 +143,43 @@ class UserController extends Controller {
             redirect('users', 'Bạn không thể tự xóa tài khoản của chính mình!', 'danger');
         }
 
-        $this->userModel->deactivate($id);
-        redirect('users', 'Đã khóa tài khoản. Lịch sử thao tác được giữ nguyên để bảo toàn kiểm toán.', 'success');
+        $user = $this->userModel->findById($id);
+        if ($user === null) {
+            redirect('users', 'Tài khoản không tồn tại.', 'danger');
+        }
+
+        try {
+            $this->userModel->hardDelete($id);
+        } catch (PDOException $error) {
+            redirect('users', "Không thể xóa tài khoản [{$user['username']}] do lỗi dữ liệu.", 'danger');
+        }
+
+        redirect('users', "Đã xóa vĩnh viễn tài khoản [{$user['username']}].", 'success');
+    }
+
+    /**
+     * Khóa hoặc mở khóa tài khoản (không xóa dữ liệu).
+     */
+    public function toggleStatus(int $id): void {
+        $this->validateCsrf();
+
+        if ($id === 6) {
+            redirect('users', 'Tài khoản Super Admin luôn ở trạng thái hoạt động.', 'danger');
+        }
+        if ($id === Auth::id()) {
+            redirect('users', 'Bạn không thể tự khóa tài khoản của chính mình!', 'danger');
+        }
+
+        $user = $this->userModel->findById($id);
+        if ($user === null) {
+            redirect('users', 'Tài khoản không tồn tại.', 'danger');
+        }
+
+        $newStatus = (int)$user['status'] === 1 ? 0 : 1;
+        $this->userModel->setStatus($id, $newStatus);
+
+        redirect('users', $newStatus === 1
+            ? "Đã mở khóa tài khoản [{$user['username']}]."
+            : "Đã khóa tài khoản [{$user['username']}]. Lịch sử thao tác được giữ nguyên.", 'success');
     }
 }

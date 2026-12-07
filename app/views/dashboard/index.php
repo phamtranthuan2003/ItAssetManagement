@@ -473,7 +473,7 @@ $defaultTabKey = array_key_exists($currentMonthKey, $monthsData) ? $currentMonth
                                 <span class="timeline-dot"></span>
                                 <div class="d-flex justify-content-between align-items-baseline gap-2">
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                                        <span class="fw-bold text-dark small"><?= e($act['performer_name']) ?></span>
+                                        <span class="fw-bold text-dark small"><?= e($act['performer_name'] ?? 'Tài khoản đã xóa') ?></span>
                                         <span class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.7rem;">
                                             <i class="bi bi-tag me-1"></i>STT <?= (int)$act['device_id'] ?> (<?= e($act['model'] ?: $act['type']) ?>)
                                         </span>
