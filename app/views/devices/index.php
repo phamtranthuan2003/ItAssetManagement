@@ -39,7 +39,7 @@ $paginationLinks = static function (int $page, int $totalPages) use ($filters): 
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4" data-device-stats>
     <div class="col-6 col-xl-3">
         <div class="card stat-card h-100">
             <div class="card-body d-flex align-items-center gap-3 py-3">

@@ -95,6 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const tablePanel = document.querySelector('[data-view-panel="table"]');
         const cardsPanel = document.querySelector('[data-view-panel="cards"]');
         const totalLabel = document.querySelector('[data-device-total]');
+        const statsRow = document.querySelector('[data-device-stats]');
 
         let filterTimer = null;
         let filterAbort = null;
@@ -132,6 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const newTable = doc.querySelector('[data-view-panel="table"]');
                 const newCards = doc.querySelector('[data-view-panel="cards"]');
                 const newTotal = doc.querySelector('[data-device-total]');
+                const newStats = doc.querySelector('[data-device-stats]');
 
                 if (newTable && tablePanel) {
                     tablePanel.innerHTML = newTable.innerHTML;
@@ -141,6 +143,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 if (newTotal && totalLabel) {
                     totalLabel.textContent = newTotal.textContent;
+                }
+                if (newStats && statsRow) {
+                    statsRow.innerHTML = newStats.innerHTML;
                 }
                 window.history.replaceState(null, '', buildFilterUrl());
             } catch (error) {
