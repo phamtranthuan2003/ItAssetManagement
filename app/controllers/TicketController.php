@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * File: app/controllers/TicketController.php
  * Controller xử lý quy trình Cấp phát, Chuyển giao, Thu hồi thiết bị và In biên bản
@@ -140,11 +140,12 @@ class TicketController extends Controller {
         $returnedConditions = $_POST['returned_condition'] ?? [];
         $itemNotes = $_POST['item_notes'] ?? [];
         $pairedMonitorIds = $_POST['paired_monitor_ids'] ?? [];
+        $pairPcIds = $_POST['pair_pc_id'] ?? [];
 
         if (empty($deviceIds) || !is_array($deviceIds)) {
             redirect('tickets/create?type=' . $ticketType, 'Vui lòng chọn ít nhất một thiết bị vào phiếu!', 'danger');
         }
-        if (!is_array($pairedMonitorIds)) {
+        if (!is_array($pairedMonitorIds) || !is_array($pairPcIds)) {
             redirect('tickets/create?type=' . $ticketType, 'Danh sách màn hình ghép với PC không hợp lệ!', 'danger');
         }
 
@@ -193,7 +194,8 @@ class TicketController extends Controller {
                 'accessories'        => $accessories[$index] ?? '',
                 'returned_condition' => $returnedConditions[$index] ?? null,
                 'notes'              => $itemNotes[$index] ?? '',
-                'paired_monitor_ids' => $rowMonitorIds
+                'paired_monitor_ids' => $rowMonitorIds,
+                'pair_pc_id'         => $pairPcIds[$index] ?? null
             ];
         }
 

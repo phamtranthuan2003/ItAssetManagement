@@ -1,6 +1,18 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Nhân viên</h4>
+        <div class="subtitle">Danh bạ nhân sự, phòng ban và thiết bị mỗi người đang giữ.</div>
+    </div>
+    <?php if (Auth::hasPermission('employees.create')): ?>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createEmpModal">
+        <i class="bi bi-person-plus me-1"></i> Thêm nhân viên
+    </button>
+    <?php endif; ?>
+</div>
+
 <div class="card mb-4">
     <div class="card-body">
-        <form action="<?= url('employees') ?>" method="GET" class="row g-3 align-items-end" data-auto-filter>
+        <form action="<?= url('employees') ?>" method="GET" class="row g-3 align-items-end" data-auto-filter data-live-filter>
             <div class="col-md-3">
                 <label class="form-label small fw-semibold">Tìm nhân viên</label>
                 <input type="search" name="keyword" class="form-control form-control-sm" placeholder="Tên, mã, email hoặc số điện thoại..." value="<?= e($filters['keyword']) ?>" data-debounce-filter>
@@ -32,18 +44,11 @@
                 <a href="<?= url('employees') ?>" class="btn btn-light btn-sm border">Đặt lại</a>
             </div>
 
-            <div class="col-md-2 text-end">
-                <?php if (Auth::hasPermission('employees.create')): ?>
-                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createEmpModal">
-                    <i class="bi bi-person-plus me-1"></i> Thêm nhân viên
-                </button>
-                <?php endif; ?>
-            </div>
         </form>
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-live-results>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">

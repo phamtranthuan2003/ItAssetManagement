@@ -31,20 +31,32 @@ class Device extends Model {
         $where = [];
         $params = [];
 
-        // Tìm kiếm theo loại, hãng, model và serial.
+        // Ô từ khóa chỉ tìm theo STT/ID.
         if (!empty($filters['keyword'])) {
-            $kw = '%' . trim($filters['keyword']) . '%';
-            $where[] = "(d.type LIKE :kw1 OR d.brand LIKE :kw2 OR d.model LIKE :kw3 OR d.serial_number LIKE :kw4)";
-            $params['kw1'] = $kw;
-            $params['kw2'] = $kw;
-            $params['kw3'] = $kw;
-            $params['kw4'] = $kw;
+            $keyword = trim((string)$filters['keyword']);
+            if (preg_match('/^#?(\d+)$/', $keyword, $matches) === 1) {
+                $where[] = "CAST(d.id AS CHAR) LIKE :kw_id";
+                $params['kw_id'] = $matches[1] . '%';
+            } else {
+                $where[] = "1 = 0";
+            }
         }
 
-        // Lọc theo loại (PC, Laptop)
+        // Lọc theo loại chuẩn: PC, Laptop, Màn hình và Khác (gồm máy in, thiết bị ngoại vi...)
         if (!empty($filters['type'])) {
-            $where[] = "d.type = :type";
-            $params['type'] = $filters['type'];
+            $typeFilter = mb_strtolower(trim((string)$filters['type']));
+            if ($typeFilter === 'pc') {
+                $where[] = "LOWER(TRIM(d.type)) = 'pc'";
+            } elseif ($typeFilter === 'laptop') {
+                $where[] = "LOWER(TRIM(d.type)) = 'laptop'";
+            } elseif (in_array($typeFilter, ['màn hình', 'màn hình rời', 'mh', 'monitor'], true)) {
+                $where[] = "LOWER(TRIM(d.type)) IN ('mh', 'màn hình', 'màn hình rời', 'monitor')";
+            } elseif (in_array($typeFilter, ['khác', 'khac'], true)) {
+                $where[] = "LOWER(TRIM(d.type)) NOT IN ('pc', 'laptop', 'mh', 'màn hình', 'màn hình rời', 'monitor')";
+            } else {
+                $where[] = "LOWER(TRIM(d.type)) = :type";
+                $params['type'] = $typeFilter;
+            }
         }
 
         // Lọc theo Hãng
@@ -82,9 +94,9 @@ class Device extends Model {
             $params['cpu'] = '%' . trim($filters['cpu']) . '%';
         }
 
-        // Lọc theo RAM tối thiểu
+        // Lọc theo dung lượng RAM
         if (!empty($filters['ram_gb'])) {
-            $where[] = "s.ram_gb >= :ram_gb";
+            $where[] = "s.ram_gb = :ram_gb";
             $params['ram_gb'] = (int)$filters['ram_gb'];
         }
 
@@ -168,6 +180,35 @@ class Device extends Model {
                 ORDER BY d.id DESC";
 
         return $this->fetchAll($sql, $params);
+    }
+
+    /**
+     * Danh sách dung lượng RAM đang có trong kho (để dựng bộ lọc)
+     */
+    public function getRamOptions(): array {
+        $rows = $this->fetchAll(
+            "SELECT DISTINCT ram_gb FROM device_specs
+             WHERE ram_gb IS NOT NULL AND ram_gb > 0
+             ORDER BY ram_gb"
+        );
+        return array_map(static fn(array $row): int => (int)$row['ram_gb'], $rows);
+    }
+
+    /**
+     * STT (ID) dự kiến của thiết bị sắp được thêm
+     */
+    public function nextId(): int {
+        $row = $this->fetch(
+            "SELECT AUTO_INCREMENT FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table",
+            ['table' => $this->table]
+        );
+        $next = (int)($row['AUTO_INCREMENT'] ?? 0);
+        if ($next > 0) {
+            return $next;
+        }
+        $fallback = $this->fetch("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM {$this->table}");
+        return max(1, (int)($fallback['next_id'] ?? 1));
     }
 
     /**

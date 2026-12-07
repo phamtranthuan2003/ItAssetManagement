@@ -96,6 +96,7 @@ class Maintenance extends Model {
         try {
             $deviceId = (int)$data['device_id'];
             $type = $data['maintenance_type'];
+            $status = $data['status'] ?? 'in_progress';
             $cost = !empty($data['cost']) ? (float)$data['cost'] : 0;
             $provider = !empty($data['provider']) ? trim($data['provider']) : null;
             $desc = trim($data['description']);
@@ -111,7 +112,7 @@ class Maintenance extends Model {
                 'cost'             => $cost,
                 'provider'         => $provider,
                 'description'      => $desc,
-                'status'           => $data['status'] ?? 'in_progress',
+                'status'           => $status,
                 'created_by'       => $userId
             ]);
 
@@ -121,7 +122,7 @@ class Maintenance extends Model {
             $deviceModel = new Device();
             $device = $deviceModel->findByIdWithSpec($deviceId);
 
-            if ($data['status'] === 'in_progress' && $type === 'repair') {
+            if ($status === 'in_progress' && $type === 'repair') {
                 $this->query("UPDATE devices SET status = 'maintenance', condition_state = 'broken' WHERE id = :id", ['id' => $deviceId]);
             }
 

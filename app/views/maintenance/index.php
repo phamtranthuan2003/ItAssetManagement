@@ -1,6 +1,18 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-tools me-2 text-warning"></i>Bảo trì &amp; Nâng cấp</h4>
+        <div class="subtitle">Theo dõi sửa chữa, bảo hành, nâng cấp linh kiện và chi phí thiết bị.</div>
+    </div>
+    <?php if (Auth::hasPermission('maintenance.create')): ?>
+    <a href="<?= url('maintenance/create') ?>" class="btn btn-warning text-dark fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i> Tạo phiếu bảo trì
+    </a>
+    <?php endif; ?>
+</div>
+
 <div class="card mb-4">
     <div class="card-body">
-        <form action="<?= url('maintenance') ?>" method="GET" class="row g-3 align-items-end" data-auto-filter>
+        <form action="<?= url('maintenance') ?>" method="GET" class="row g-3 align-items-end" data-auto-filter data-live-filter>
             <div class="col-md-3">
                 <label class="form-label small fw-semibold">Thiết bị</label>
                 <select name="device_id" class="form-select form-select-sm">
@@ -42,17 +54,12 @@
             <div class="col-12">
                 <button type="submit" class="btn btn-primary btn-sm px-3"><i class="bi bi-funnel me-1"></i> Lọc</button>
                 <a href="<?= url('maintenance') ?>" class="btn btn-light btn-sm border">Đặt lại</a>
-                <?php if (Auth::hasPermission('maintenance.create')): ?>
-                <a href="<?= url('maintenance/create') ?>" class="btn btn-warning text-dark btn-sm fw-semibold float-end">
-                    <i class="bi bi-tools me-1"></i> Tạo phiếu bảo trì / Nâng cấp mới
-                </a>
-                <?php endif; ?>
             </div>
         </form>
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-live-results>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">

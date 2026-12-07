@@ -1,3 +1,13 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-person-vcard me-2 text-primary"></i><?= e($employee['fullname']) ?></h4>
+        <div class="subtitle">Nhân viên #<?= (int)$employee['id'] ?> • <?= e($employee['department_name']) ?></div>
+    </div>
+    <a href="<?= url($returnTo) ?>" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Danh sách nhân viên
+    </a>
+</div>
+
 <div class="row g-4">
     <!-- CỘT TRÁI: THÔNG TIN NHÂN VIÊN & CHỈNH SỬA -->
     <div class="col-lg-4">

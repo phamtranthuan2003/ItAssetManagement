@@ -1,43 +1,61 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-head">
     <div>
-        <h4 class="fw-bold mb-1">Báo Cáo & Thống Kê Kho Thiết Bị</h4>
-        <div class="text-muted small">Số liệu tổng hợp hiện trạng tài sản PC, Laptop trong toàn công ty</div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Báo cáo &amp; Thống kê</h4>
+        <div class="subtitle">Số liệu tổng hợp hiện trạng tài sản PC, Laptop trong toàn công ty.</div>
     </div>
-    <div>
-        <a href="<?= url('devices/export') ?>" class="btn btn-success">
-            <i class="bi bi-file-earmark-excel me-1"></i> Xuất toàn bộ dữ liệu ra Excel / CSV
-        </a>
-    </div>
+    <a href="<?= url('devices/export') ?>" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-excel me-1"></i> Xuất toàn bộ dữ liệu
+    </a>
 </div>
 
 <!-- THẺ CHỈ SỐ -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <div class="card p-3 border-start border-primary border-4">
-            <span class="text-muted small">Tổng tài sản thiết bị</span>
-            <h3 class="fw-bold text-dark mb-0"><?= $stats['total'] ?></h3>
-            <div class="small text-muted mt-1">PC: <?= $stats['pc_count'] ?> &bull; Laptop: <?= $stats['laptop_count'] ?></div>
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon gradient-primary"><i class="bi bi-boxes"></i></div>
+                    <span class="text-muted small">Tổng tài sản thiết bị</span>
+                </div>
+                <h3 class="fw-bold text-dark mb-0"><?= $stats['total'] ?></h3>
+                <div class="small text-muted mt-1">PC: <?= $stats['pc_count'] ?> &bull; Laptop: <?= $stats['laptop_count'] ?></div>
+            </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card p-3 border-start border-success border-4">
-            <span class="text-muted small">Thiết bị sẵn sàng trong kho</span>
-            <h3 class="fw-bold text-success mb-0"><?= $stats['in_stock'] ?></h3>
-            <div class="small text-muted mt-1"><?= round(($stats['in_stock'] / max(1, $stats['total'])) * 100) ?>% tổng kho</div>
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon gradient-success"><i class="bi bi-check2-circle"></i></div>
+                    <span class="text-muted small">Sẵn sàng trong kho</span>
+                </div>
+                <h3 class="fw-bold text-success mb-0"><?= $stats['in_stock'] ?></h3>
+                <div class="small text-muted mt-1"><?= round(($stats['in_stock'] / max(1, $stats['total'])) * 100) ?>% tổng kho</div>
+            </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card p-3 border-start border-info border-4">
-            <span class="text-muted small">Thiết bị đang khai thác</span>
-            <h3 class="fw-bold text-primary mb-0"><?= $stats['allocated'] ?></h3>
-            <div class="small text-muted mt-1"><?= round(($stats['allocated'] / max(1, $stats['total'])) * 100) ?>% tổng kho</div>
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon gradient-info"><i class="bi bi-person-check"></i></div>
+                    <span class="text-muted small">Đang khai thác</span>
+                </div>
+                <h3 class="fw-bold text-primary mb-0"><?= $stats['allocated'] ?></h3>
+                <div class="small text-muted mt-1"><?= round(($stats['allocated'] / max(1, $stats['total'])) * 100) ?>% tổng kho</div>
+            </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card p-3 border-start border-warning border-4">
-            <span class="text-muted small">Cần bảo dưỡng / Xử lý</span>
-            <h3 class="fw-bold text-warning mb-0"><?= $stats['maintenance'] ?></h3>
-            <div class="small text-muted mt-1">Thanh lý: <?= $stats['liquidated'] ?></div>
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon gradient-warning"><i class="bi bi-tools"></i></div>
+                    <span class="text-muted small">Cần bảo dưỡng / xử lý</span>
+                </div>
+                <h3 class="fw-bold text-warning mb-0"><?= $stats['maintenance'] ?></h3>
+                <div class="small text-muted mt-1">Thanh lý: <?= $stats['liquidated'] ?></div>
+            </div>
         </div>
     </div>
 </div>

@@ -1,3 +1,10 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-arrow-left-right me-2 text-primary"></i>Lịch sử cấp phát &amp; thu hồi</h4>
+        <div class="subtitle">Tra cứu toàn bộ phiếu bàn giao, điều chuyển và thu hồi thiết bị.</div>
+    </div>
+</div>
+
 <div class="card mb-4">
     <div class="card-body">
         <!-- HEADER: BỘ LỌC NHANH THEO LOẠI + NÚT LẬP PHIẾU -->
@@ -45,7 +52,7 @@
         </div>
 
         <!-- BỘ LỌC -->
-        <form action="<?= url('tickets') ?>" method="GET" class="row g-2 align-items-end" data-auto-filter>
+        <form action="<?= url('tickets') ?>" method="GET" class="row g-2 align-items-end" data-auto-filter data-live-filter>
             <div class="col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold">Loại nghiệp vụ</label>
                 <select name="type" class="form-select form-select-sm">
@@ -113,7 +120,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-live-results>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">

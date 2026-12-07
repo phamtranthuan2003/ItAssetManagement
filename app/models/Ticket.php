@@ -163,6 +163,7 @@ class Ticket extends Model {
             }
 
             $monitorParentById = [];
+            $pairToPcById = [];
             if ($ticketType === 'allocation') {
                 foreach ($devicesItems as $item) {
                     $pcId = (int)$item['device_id'];
@@ -210,19 +211,44 @@ class Ticket extends Model {
                         throw new Exception("Màn hình STT {$monitorId} không còn sẵn sàng để cấp phát hoặc đã được ghép với PC khác.");
                     }
                 }
-            } elseif ($ticketType === 'transfer' || $ticketType === 'revocation') {
-                $rootIds = $selectedIds;
-                foreach ($devicesById as $deviceId => $device) {
-                    if (!empty($device['paired_pc_id']) && !isset($rootIds[(int)$device['paired_pc_id']])) {
-                        throw new Exception(
-                            "Màn hình STT {$deviceId} đang ghép với PC #" . (int)$device['paired_pc_id'] .
-                            "; hãy chọn PC để chuyển giao hoặc thu hồi cả bộ."
-                        );
-                    }
-                    if (!empty($device['paired_pc_id']) && !Device::isPcType($devicesById[(int)$device['paired_pc_id']]['type'] ?? '')) {
-                        throw new Exception("Màn hình STT {$deviceId} đang liên kết với một thiết bị không phải PC.");
+
+                // Cho phép ghép một màn hình mới vào PC đang được cấp phát cho chính nhân viên nhận.
+                // Phục vụ tình huống thay màn hình: thu hồi màn hình cũ, cấp màn hình mới và ghép lại vào PC cũ.
+                foreach ($devicesItems as $item) {
+                    $pairPcId = filter_var($item['pair_pc_id'] ?? 0, FILTER_VALIDATE_INT, [
+                        'options' => ['min_range' => 1]
+                    ]);
+                    if (!$pairPcId) {
+                        continue;
                     }
 
+                    $monitorId = (int)$item['device_id'];
+                    if (isset($monitorParentById[$monitorId])) {
+                        continue;
+                    }
+
+                    $monitor = $devicesById[$monitorId] ?? null;
+                    if (!$monitor || !Device::isMonitorType($monitor['type'])) {
+                        throw new Exception("Chỉ màn hình mới có thể ghép vào một PC đang cấp phát.");
+                    }
+                    if ($monitor['status'] !== 'in_stock' || !empty($monitor['paired_pc_id'])) {
+                        throw new Exception("Màn hình STT {$monitorId} không còn sẵn sàng để ghép vào PC.");
+                    }
+
+                    $pairPc = $deviceModel->findForUpdate($pairPcId);
+                    if (!$pairPc || !Device::isPcType($pairPc['type'])) {
+                        throw new Exception("Thiết bị muốn ghép màn hình (ID #{$pairPcId}) không phải PC.");
+                    }
+                    if ($pairPc['status'] !== 'allocated' || (int)$pairPc['current_employee_id'] !== $toEmployeeId) {
+                        throw new Exception("PC #{$pairPcId} không thuộc nhân viên nhận bàn giao nên không thể ghép màn hình.");
+                    }
+                    $pairToPcById[$monitorId] = $pairPcId;
+                }
+            } elseif ($ticketType === 'transfer' || $ticketType === 'revocation') {
+                // Màn hình đang ghép PC được phép thu hồi / chuyển giao độc lập
+                // (ví dụ: thu hồi màn hình cũ để thay bằng màn hình mới).
+                // Khi chọn PC, hệ thống vẫn tự động kéo theo các màn hình đang ghép cùng PC.
+                foreach ($devicesById as $deviceId => $device) {
                     if (!Device::isPcType($device['type'])) {
                         continue;
                     }
@@ -329,8 +355,9 @@ class Ticket extends Model {
                 // Xử lý logic thay đổi trạng thái theo từng loại phiếu
                 if ($ticketType === 'allocation') {
                     // Cấp phát: chuyển thành 'allocated', gán nhân viên & phòng ban
-                    if (isset($monitorParentById[$deviceId])) {
-                        $deviceModel->setPairedPc($deviceId, $monitorParentById[$deviceId]);
+                    $parentPcId = $monitorParentById[$deviceId] ?? $pairToPcById[$deviceId] ?? null;
+                    if ($parentPcId) {
+                        $deviceModel->setPairedPc($deviceId, $parentPcId);
                     }
                     $deviceModel->updateStatusAndAssignee(
                         $deviceId,
@@ -358,7 +385,14 @@ class Ticket extends Model {
                     ]);
 
                 } elseif ($ticketType === 'transfer') {
-                    // Chuyển giao: cập nhật người và phòng ban mới
+                    // Chuyển giao: cập nhật người và phòng ban mới.
+                    // Nếu chỉ chuyển giao màn hình (không kèm PC đang ghép), tách khỏi PC cũ.
+                    if (Device::isMonitorType($devicesById[$deviceId]['type'])) {
+                        $parentPcId = (int)($devicesById[$deviceId]['paired_pc_id'] ?? 0);
+                        if ($parentPcId > 0 && !isset($selectedIds[$parentPcId])) {
+                            $deviceModel->setPairedPc($deviceId, null);
+                        }
+                    }
                     $deviceModel->updateStatusAndAssignee(
                         $deviceId,
                         'allocated',

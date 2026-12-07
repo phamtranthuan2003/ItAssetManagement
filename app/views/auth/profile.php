@@ -1,3 +1,10 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-person-circle me-2 text-primary"></i>Tài khoản của tôi</h4>
+        <div class="subtitle">Xem thông tin đăng nhập và đổi mật khẩu bảo mật.</div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-md-5 mb-4">
         <div class="card">

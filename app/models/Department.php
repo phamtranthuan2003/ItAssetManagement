@@ -46,7 +46,7 @@ class Department extends Model {
                 VALUES (:code, :name, :description)";
         $this->query($sql, [
             'code'        => strtoupper(trim($data['code'])),
-            'name'        => trim($data['data_name'] ?? $data['name']),
+            'name'        => trim($data['name']),
             'description' => trim($data['description'] ?? '')
         ]);
         return $this->lastInsertId();

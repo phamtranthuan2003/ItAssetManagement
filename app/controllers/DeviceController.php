@@ -33,7 +33,7 @@ class DeviceController extends Controller {
      */
     public function index(): void {
         $page = max(1, (int)$this->get('page', 1));
-        $perPage = 10;
+        $perPage = 12;
 
         $filters = [
             'keyword'           => $this->get('keyword', ''),
@@ -69,6 +69,7 @@ class DeviceController extends Controller {
             'deviceTypeCounts' => $deviceTypeCounts,
             'departments'  => $departments,
             'employees'    => $employees,
+            'ramOptions'   => $this->deviceModel->getRamOptions(),
             'returnTo'     => 'devices?' . http_build_query(array_merge($filters, ['page' => $page]))
         ]);
     }
@@ -80,8 +81,9 @@ class DeviceController extends Controller {
         $departments = $this->deptModel->getAll();
 
         $this->render('devices/create', [
-            'pageTitle'   => 'Thêm mới thiết bị',
-            'departments' => $departments
+            'pageTitle'     => 'Thêm mới thiết bị',
+            'departments'   => $departments,
+            'nextDeviceId'  => $this->deviceModel->nextId()
         ]);
     }
 
@@ -420,7 +422,7 @@ class DeviceController extends Controller {
         // Tiêu đề cột
         fputcsv($output, [
             'STT',
-            'STT',
+            'Mã thiết bị',
             'Loại',
             'Hãng',
             'Model',

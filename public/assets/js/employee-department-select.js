@@ -21,6 +21,24 @@ document.addEventListener('DOMContentLoaded', function () {
         const widget = { employeeSelect, menu, searchInput, toggle, options };
         widgets.push(widget);
 
+        let syncingDepartment = false;
+
+        function syncDepartmentFromEmployee(option) {
+            if (!departmentSelect || !option.dataset.departmentId) {
+                return;
+            }
+            const departmentOption = Array.from(departmentSelect.options).find(function (item) {
+                return item.value === option.dataset.departmentId;
+            });
+            if (!departmentOption) {
+                return;
+            }
+            syncingDepartment = true;
+            departmentSelect.value = option.dataset.departmentId;
+            departmentSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            syncingDepartment = false;
+        }
+
         function isOptionVisible(option) {
             const departmentMatches = !departmentSelect || !departmentSelect.value ||
                 option.dataset.departmentId === departmentSelect.value;
@@ -49,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     employeeSelect.dispatchEvent(new Event('change', { bubbles: true }));
                     toggle.textContent = option.textContent.trim();
                     searchInput.setCustomValidity('');
+                    syncDepartmentFromEmployee(option);
                     closeMenu();
                     toggle.focus();
                 });
@@ -89,10 +108,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (departmentSelect) {
             departmentSelect.addEventListener('change', function () {
-                employeeSelect.value = '';
-                toggle.textContent = employeeSelect.options[0].textContent;
-                searchInput.value = '';
-                searchInput.setCustomValidity('');
+                if (!syncingDepartment) {
+                    employeeSelect.value = '';
+                    toggle.textContent = employeeSelect.options[0].textContent;
+                    searchInput.value = '';
+                    searchInput.setCustomValidity('');
+                }
                 renderOptions();
             });
         }

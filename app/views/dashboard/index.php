@@ -1,4 +1,40 @@
-﻿<!-- CẢNH BÁO NẾU CÓ THIẾT BỊ QUÁ HẠN TRẢ HOẶC SẮP HẾT HẠN BẢO HÀNH -->
+<?php $dashUser = Auth::user(); ?>
+<section class="dash-hero">
+    <div class="dash-hero-top">
+        <div>
+            <span class="dash-kicker"><i class="bi bi-broadcast"></i>Trung tâm vận hành kho CNTT</span>
+            <h1>Xin chào, <?= e($dashUser['fullname'] ?? 'bạn') ?></h1>
+            <p>Toàn cảnh thiết bị, cấp phát và bảo trì trong một màn hình — chọn nhanh thao tác bên cạnh để bắt đầu.</p>
+        </div>
+        <div class="dash-hero-actions">
+            <?php if (Auth::hasPermission('tickets.create')): ?>
+            <a href="<?= url('tickets/create?type=allocation') ?>" class="btn btn-hero">
+                <i class="bi bi-plus-lg me-1"></i> Lập phiếu cấp phát
+            </a>
+            <?php endif; ?>
+            <?php if (Auth::hasPermission('devices.create')): ?>
+            <a href="<?= url('devices/create') ?>" class="btn btn-hero-ghost">
+                <i class="bi bi-box-seam me-1"></i> Nhập thiết bị
+            </a>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="quick-rail">
+        <span class="quick-rail-label">Thao tác nhanh</span>
+        <?php if (Auth::hasPermission('tickets.create')): ?>
+        <a href="<?= url('tickets/create?type=transfer') ?>" class="quick-chip"><i class="bi bi-arrow-left-right"></i>Chuyển giao</a>
+        <a href="<?= url('tickets/create?type=revocation') ?>" class="quick-chip"><i class="bi bi-box-arrow-in-left"></i>Thu hồi</a>
+        <?php endif; ?>
+        <?php if (Auth::hasPermission('maintenance.view')): ?>
+        <a href="<?= url('maintenance') ?>" class="quick-chip"><i class="bi bi-tools"></i>Bảo trì</a>
+        <?php endif; ?>
+        <?php if (Auth::hasPermission('reports.view')): ?>
+        <a href="<?= url('reports') ?>" class="quick-chip"><i class="bi bi-bar-chart-line"></i>Báo cáo</a>
+        <?php endif; ?>
+    </div>
+</section>
+
+<!-- CẢNH BÁO NẾU CÓ THIẾT BỊ QUÁ HẠN TRẢ HOẶC SẮP HẾT HẠN BẢO HÀNH -->
 <?php if (!empty($overdueDevices)): ?>
 <div class="alert alert-danger shadow-sm border-danger d-flex align-items-center justify-content-between mb-4">
     <div class="d-flex align-items-center">
@@ -114,34 +150,6 @@
     </div>
 </div>
 
-<!-- NÚT THAO TÁC NHANH -->
-<div class="card mb-4 bg-primary text-white p-3">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-            <h5 class="fw-bold mb-1"><i class="bi bi-lightning-charge-fill me-2"></i>Thao tác nhanh</h5>
-            <p class="mb-0 text-white-50 small">Khởi tạo nhanh các giao dịch xuất nhập kho và cấp phát thiết bị</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <?php if (Auth::hasPermission('devices.create')): ?>
-            <a href="<?= url('devices/create') ?>" class="btn btn-light fw-semibold">
-                <i class="bi bi-plus-circle text-primary me-1"></i> Nhập thiết bị mới
-            </a>
-            <?php endif; ?>
-            <?php if (Auth::hasPermission('tickets.create')): ?>
-            <a href="<?= url('tickets/create?type=allocation') ?>" class="btn btn-success fw-semibold">
-                <i class="bi bi-box-arrow-right me-1"></i> Lập phiếu cấp phát
-            </a>
-            <a href="<?= url('tickets/create?type=transfer') ?>" class="btn btn-info text-white fw-semibold">
-                <i class="bi bi-arrow-left-right me-1"></i> Chuyển giao thiết bị
-            </a>
-            <a href="<?= url('tickets/create?type=revocation') ?>" class="btn btn-danger fw-semibold">
-                <i class="bi bi-box-arrow-in-left me-1"></i> Lập phiếu thu hồi
-            </a>
-            <?php endif; ?>
-        </div>
-    </div>
-</div>
-
 <!-- ======================================================== -->
 <!-- PHÂN HỆ 1: THEO DÕI CẤP PHÁT THIẾT BỊ THEO THÁNG (3 THÁNG) -->
 <!-- ======================================================== -->
@@ -149,6 +157,8 @@
 $monthsData = $monthlyAllocation['months'] ?? [];
 $peakKey = $monthlyAllocation['peak_key'] ?? null;
 $peakMonthInfo = $monthsData[$peakKey] ?? null;
+$currentMonthKey = date('Y-m');
+$defaultTabKey = array_key_exists($currentMonthKey, $monthsData) ? $currentMonthKey : (string)array_key_first($monthsData);
 ?>
 <div class="card mb-4 border-0 shadow-sm">
     <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
@@ -245,10 +255,8 @@ $peakMonthInfo = $monthsData[$peakKey] ?? null;
                         </div>
                         <ul class="nav nav-pills nav-pills-sm" id="monthTicketsTab" role="tablist">
                             <?php 
-                            $firstTab = true;
                             foreach ($monthsData as $mKey => $m): 
-                                $isActive = ($firstTab && $peakKey === null) || ($peakKey === $mKey);
-                                if ($firstTab && $peakKey === null) $firstTab = false;
+                                $isActive = ($mKey === $defaultTabKey);
                                 $ticketTotal = (int)($m['total'] ?? $m['ticket_count']);
                             ?>
                             <li class="nav-item" role="presentation">
@@ -267,10 +275,8 @@ $peakMonthInfo = $monthsData[$peakKey] ?? null;
 
                     <div class="tab-content flex-grow-1" id="monthTicketsTabContent">
                         <?php 
-                        $firstPane = true;
                         foreach ($monthsData as $mKey => $m): 
-                            $isActivePane = ($firstPane && $peakKey === null) || ($peakKey === $mKey);
-                            if ($firstPane && $peakKey === null) $firstPane = false;
+                            $isActivePane = ($mKey === $defaultTabKey);
                             $ticketTotal = (int)($m['total'] ?? $m['ticket_count']);
                             $hasMore = !empty($m['has_more']);
                         ?>

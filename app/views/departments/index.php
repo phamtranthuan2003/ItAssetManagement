@@ -1,7 +1,7 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-head">
     <div>
-        <h4 class="fw-bold mb-1">Quản lý Phòng Ban</h4>
-        <div class="text-muted small">Cơ cấu tổ chức tiếp nhận và phân bổ thiết bị công ty</div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-diagram-3 me-2 text-primary"></i>Quản lý Phòng ban</h4>
+        <div class="subtitle">Cơ cấu tổ chức tiếp nhận và phân bổ thiết bị của công ty.</div>
     </div>
     <?php if (Auth::hasPermission('departments.create')): ?>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createDeptModal">
@@ -12,7 +12,7 @@
 
 <div class="card mb-3">
     <div class="card-body">
-        <form action="<?= url('departments') ?>" method="GET" class="row g-2 align-items-end" data-auto-filter>
+        <form action="<?= url('departments') ?>" method="GET" class="row g-2 align-items-end" data-auto-filter data-live-filter>
             <div class="col-md-8">
                 <label for="departmentSearch" class="form-label small fw-semibold">Tìm phòng ban theo tên hoặc mã</label>
                 <div class="input-group">
@@ -27,7 +27,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" data-live-results>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" id="departmentTable">
             <thead class="table-light">
@@ -60,9 +60,9 @@
                             <?= e($d['description'] ?? '—') ?>
                         </td>
                         <td class="text-center">
-                            <span class="badge bg-info-subtle text-info border fs-6">
+                            <a href="<?= url('employees?department_id=' . $d['id']) ?>" class="badge bg-info-subtle text-info border text-decoration-none fs-6" title="Xem nhân viên của phòng ban này">
                                 <i class="bi bi-people me-1"></i><?= $d['active_employees_count'] ?>
-                            </span>
+                            </a>
                         </td>
                         <td class="text-center">
                             <a href="<?= url('devices?department_id=' . $d['id']) ?>" class="badge bg-primary-subtle text-primary border text-decoration-none fs-6">

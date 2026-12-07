@@ -1,9 +1,35 @@
+<?php
+$currentType = trim((string)$device['type']);
+$selectedType = '';
+foreach (['PC', 'Màn hình', 'Laptop', 'Khác'] as $canonicalType) {
+    if (mb_strtolower($canonicalType) === mb_strtolower($currentType)) {
+        $selectedType = $canonicalType;
+        break;
+    }
+}
+if ($selectedType === '' && Device::isPcType($currentType)) {
+    $selectedType = 'PC';
+}
+if ($selectedType === '' && Device::isMonitorType($currentType)) {
+    $selectedType = 'Màn hình';
+}
+$isLegacyType = $selectedType === '' && $currentType !== '';
+?>
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-pencil-square me-2 text-primary"></i>Chỉnh sửa thiết bị #<?= (int)$device['id'] ?></h4>
+        <div class="subtitle"><?= e($device['type']) ?> &bull; <?= e($device['brand']) ?> <?= e($device['model']) ?></div>
+    </div>
+    <a href="<?= url('devices/' . $device['id'] . '?' . http_build_query(['return_to' => $returnTo])) ?>" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Về chi tiết thiết bị
+    </a>
+</div>
+
 <div class="row justify-content-center">
     <div class="col-lg-10">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-pencil-square me-2 text-primary"></i>Chỉnh sửa thiết bị STT <strong><?= (int)$device['id'] ?></strong></span>
-                <a href="<?= url('devices/' . $device['id'] . '?' . http_build_query(['return_to' => $returnTo])) ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Trở về chi tiết</a>
+            <div class="card-header">
+                <i class="bi bi-pencil-square me-2 text-primary"></i>Thông tin thiết bị #<?= (int)$device['id'] ?>
             </div>
             <div class="card-body p-4">
                 <form action="<?= url('devices/' . $device['id'] . '/update') ?>" method="POST">
@@ -22,15 +48,16 @@
 
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Loại thiết bị <span class="text-danger">*</span></label>
-                            <input type="text" name="type" class="form-control" value="<?= e($device['type']) ?>" list="deviceTypes" required>
-                            <datalist id="deviceTypes">
-                                <option value="PC">
-                                <option value="Laptop">
-                                <option value="MH">
-                                <option value="Màn hình">
-                                <option value="Máy CNC">
-                                <option value="Máy in">
-                            </datalist>
+                            <select name="type" id="deviceTypeSelect" class="form-select" required>
+                                <option value="" disabled <?= $selectedType === '' && !$isLegacyType ? 'selected' : '' ?>>-- Chọn loại thiết bị --</option>
+                                <?php if ($isLegacyType): ?>
+                                <option value="<?= e($currentType) ?>" selected><?= e($currentType) ?> (giữ nguyên)</option>
+                                <?php endif; ?>
+                                <option value="PC" <?= $selectedType === 'PC' ? 'selected' : '' ?>>PC</option>
+                                <option value="Màn hình" <?= $selectedType === 'Màn hình' ? 'selected' : '' ?>>Màn hình</option>
+                                <option value="Laptop" <?= $selectedType === 'Laptop' ? 'selected' : '' ?>>Laptop</option>
+                                <option value="Khác" <?= $selectedType === 'Khác' ? 'selected' : '' ?>>Khác</option>
+                            </select>
                         </div>
 
                         <div class="col-md-4">
@@ -83,30 +110,34 @@
                     <h6 class="text-primary fw-bold text-uppercase mb-3 pb-2 border-bottom">
                         <i class="bi bi-cpu me-1"></i> 2. Thông số kỹ thuật (không bắt buộc)
                     </h6>
+                    <div class="alert alert-info py-2 small d-none" id="monitorHint">
+                        <i class="bi bi-display me-1"></i>
+                        Đang là <strong>màn hình độc lập</strong>. Chỉ cần hãng, model và kích thước; màn hình được cấp phát hoặc thu hồi riêng.
+                    </div>
                     <div class="row g-3 mb-4">
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Bộ vi xử lý (CPU)</label>
                             <input type="text" name="cpu" class="form-control" value="<?= e($device['cpu'] ?? '') ?>">
                         </div>
 
-                        <div class="col-md-6" id="fieldMainboard">
+                        <div class="col-md-6" id="fieldMainboard" data-spec-hardware>
                             <label class="form-label fw-semibold">Mainboard (Bo mạch chủ)</label>
                             <input type="text" name="mainboard" class="form-control" value="<?= e($device['mainboard'] ?? '') ?>">
                         </div>
 
                         <div class="col-md-6" id="fieldScreenSize">
-                            <label class="form-label fw-semibold">Màn hình tích hợp (nếu có)</label>
+                            <label class="form-label fw-semibold" id="screenSizeLabel">Màn hình tích hợp (nếu có)</label>
                             <input type="text" name="screen_size" class="form-control" value="<?= e($device['screen_size'] ?? '') ?>">
                         </div>
 
-                        <div class="col-12">
+                        <div class="col-12" data-monitor-spec>
                             <div class="form-check">
                                 <input type="checkbox" name="has_monitors" id="hasMonitors" class="form-check-input" value="1" <?= !empty($device['monitors']) ? 'checked' : '' ?>>
                                 <label class="form-check-label fw-semibold" for="hasMonitors">Có kèm màn hình rời</label>
                             </div>
                             <div class="form-text">Thông tin bên dưới chỉ mô tả cấu hình. Muốn cấp phát và theo dõi riêng, hãy nhập màn hình thành thiết bị loại “Màn hình”.</div>
                         </div>
-                        <div class="col-12 <?= !empty($device['monitors']) ? '' : 'd-none' ?>" id="monitorFields">
+                        <div class="col-12 <?= !empty($device['monitors']) ? '' : 'd-none' ?>" id="monitorFields" data-monitor-spec>
                             <div id="monitorList" class="d-flex flex-column gap-3">
                                 <?php foreach (($device['monitors'] ?? []) as $index => $monitor): ?>
                                 <div class="monitor-row border rounded p-3">
@@ -160,32 +191,32 @@
                             </template>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Dung lượng RAM (GB)</label>
                             <input type="number" name="ram_gb" class="form-control" value="<?= e($device['ram_gb'] ?? '') ?>" min="1" max="512">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Loại RAM & Bus</label>
                             <input type="text" name="ram_type" class="form-control" value="<?= e($device['ram_type'] ?? '') ?>">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Ổ cứng SSD</label>
                             <input type="text" name="ssd_capacity" class="form-control" value="<?= e($device['ssd_capacity'] ?? '') ?>">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Ổ cứng HDD phụ</label>
                             <input type="text" name="hdd_capacity" class="form-control" value="<?= e($device['hdd_capacity'] ?? '') ?>">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Card đồ họa (GPU)</label>
                             <input type="text" name="gpu" class="form-control" value="<?= e($device['gpu'] ?? '') ?>">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Ghi chú cấu hình khác</label>
                             <input type="text" name="spec_notes" class="form-control" value="<?= e($device['spec_notes'] ?? '') ?>">
                         </div>

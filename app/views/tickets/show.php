@@ -1,11 +1,12 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-head">
     <div>
-        <h4 class="fw-bold mb-1 font-monospace">
+        <h4 class="fw-bold mb-1 font-monospace d-flex align-items-center gap-2 flex-wrap">
+            <i class="bi bi-file-earmark-text text-primary"></i>
             <?= e($ticket['ticket_code']) ?>
             <?= renderTicketTypeBadge($ticket['ticket_type']) ?>
             <?= renderTicketStatusBadge($ticket['status']) ?>
         </h4>
-        <div class="text-muted small">
+        <div class="subtitle">
             Ngày lập: <?= formatDate($ticket['ticket_date']) ?> &bull; Người lập phiếu: <strong><?= e($ticket['creator_name']) ?></strong>
         </div>
     </div>

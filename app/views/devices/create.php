@@ -1,9 +1,18 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-plus-circle me-2 text-primary"></i>Nhập thiết bị mới</h4>
+        <div class="subtitle">Khai báo cấu hình và đưa thiết bị vào kho để sẵn sàng cấp phát.</div>
+    </div>
+    <a href="<?= url('devices') ?>" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Danh sách thiết bị
+    </a>
+</div>
+
 <div class="row justify-content-center">
     <div class="col-lg-10">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-plus-circle me-2 text-primary"></i>Nhập mới thiết bị vào kho</span>
-                <a href="<?= url('devices') ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Trở về danh sách</a>
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2 text-primary"></i>Thông tin thiết bị mới
             </div>
             <div class="card-body p-4">
                 <form action="<?= url('devices/store') ?>" method="POST">
@@ -16,21 +25,20 @@
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">STT</label>
-                            <input type="text" class="form-control" value="Tự động khi lưu" readonly>
-                            <div class="form-text small">Thiết bị mới sẽ có STT lớn hơn và đứng đầu danh sách.</div>
+                            <input type="text" class="form-control fw-semibold" value="<?= (int)$nextDeviceId ?>" readonly>
+                            <div class="form-text small">STT được cấp tự động khi lưu; thiết bị mới đứng đầu danh sách.</div>
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Loại thiết bị <span class="text-danger">*</span></label>
-                            <input type="text" name="type" class="form-control" list="deviceTypes" placeholder="VD: PC, Laptop, Máy CNC, Máy in..." required autofocus>
-                            <datalist id="deviceTypes">
-                                <option value="PC">
-                                <option value="Laptop">
-                                <option value="MH">
-                                <option value="Màn hình">
-                                <option value="Máy CNC">
-                                <option value="Máy in">
-                            </datalist>
+                            <select name="type" id="deviceTypeSelect" class="form-select" required autofocus>
+                                <option value="" disabled selected>-- Chọn loại thiết bị --</option>
+                                <option value="PC">PC</option>
+                                <option value="Màn hình">Màn hình</option>
+                                <option value="Laptop">Laptop</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                            <div class="form-text small">Màn hình nhập như một thiết bị độc lập để có thể cấp phát, thu hồi và thay thế riêng.</div>
                         </div>
 
                         <div class="col-md-4">
@@ -70,33 +78,37 @@
                     </div>
 
                     <!-- 2. CẤU HÌNH PHẦN CỨNG CHI TIẾT -->
-                    <h6 class="text-primary fw-bold text-uppercase mb-3 pb-2 border-bottom">
+                    <h6 class="text-primary fw-bold text-uppercase mb-3 pb-2 border-bottom" id="specSectionTitle">
                         <i class="bi bi-cpu me-1"></i> 2. Thông số kỹ thuật (không bắt buộc)
                     </h6>
+                    <div class="alert alert-info py-2 small d-none" id="monitorHint">
+                        <i class="bi bi-display me-1"></i>
+                        Đang nhập <strong>màn hình độc lập</strong>. Chỉ cần hãng, model và kích thước; màn hình sẽ có thể được cấp phát hoặc thu hồi riêng.
+                    </div>
                     <div class="row g-3 mb-4">
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Bộ vi xử lý (CPU)</label>
                             <input type="text" name="cpu" class="form-control" placeholder="Không bắt buộc">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Mainboard (Bo mạch chủ)</label>
                             <input type="text" name="mainboard" class="form-control" placeholder="VD: ASUS B660M, MSI B550M, Dell Proprietary...">
                         </div>
 
                         <div class="col-md-6" id="fieldScreenSize">
-                            <label class="form-label fw-semibold">Màn hình tích hợp (nếu có)</label>
+                            <label class="form-label fw-semibold" id="screenSizeLabel">Màn hình tích hợp (nếu có)</label>
                             <input type="text" name="screen_size" class="form-control" placeholder="VD: 14 inch Full HD IPS 300 nits">
                         </div>
 
-                        <div class="col-12">
+                        <div class="col-12" data-monitor-spec>
                             <div class="form-check">
                                 <input type="checkbox" name="has_monitors" id="hasMonitors" class="form-check-input" value="1">
                                 <label class="form-check-label fw-semibold" for="hasMonitors">Có kèm màn hình rời</label>
                             </div>
                             <div class="form-text">Thông tin bên dưới chỉ mô tả cấu hình. Muốn cấp phát và theo dõi riêng, hãy nhập màn hình thành thiết bị loại “Màn hình”.</div>
                         </div>
-                        <div class="col-12 d-none" id="monitorFields">
+                        <div class="col-12 d-none" id="monitorFields" data-monitor-spec>
                             <div id="monitorList" class="d-flex flex-column gap-3"></div>
                             <button type="button" class="btn btn-outline-primary btn-sm mt-3" id="addMonitor">
                                 <i class="bi bi-plus-lg me-1"></i> Thêm màn hình
@@ -126,32 +138,32 @@
                             </template>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Dung lượng RAM (GB)</label>
                             <input type="number" name="ram_gb" class="form-control" min="1" max="512">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Loại RAM & Bus</label>
                             <input type="text" name="ram_type" class="form-control" placeholder="VD: DDR4 3200MHz, DDR5 5600MHz">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Ổ cứng SSD</label>
                             <input type="text" name="ssd_capacity" class="form-control" placeholder="VD: 256GB NVMe, 512GB PCIe Gen 4">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Ổ cứng HDD phụ (nếu có)</label>
                             <input type="text" name="hdd_capacity" class="form-control" placeholder="VD: 1TB 7200RPM hoặc để trống">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Card đồ họa (GPU)</label>
                             <input type="text" name="gpu" class="form-control" placeholder="VD: NVIDIA RTX 3060 12GB hoặc Intel Iris Xe Onboard">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-spec-hardware>
                             <label class="form-label fw-semibold">Ghi chú cấu hình khác</label>
                             <input type="text" name="spec_notes" class="form-control" placeholder="Bàn phím LED, bảo mật vân tay, nguồn máy, vỏ case...">
                         </div>

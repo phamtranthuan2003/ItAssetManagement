@@ -1,9 +1,18 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-tools me-2 text-warning"></i>Tạo phiếu bảo trì</h4>
+        <div class="subtitle">Ghi nhận sửa chữa, bảo hành hoặc nâng cấp linh kiện cho thiết bị.</div>
+    </div>
+    <a href="<?= url('maintenance') ?>" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Danh sách bảo trì
+    </a>
+</div>
+
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-tools me-2 text-warning"></i>Tạo phiếu bảo trì / Sửa chữa / Nâng cấp</span>
-                <a href="<?= url('maintenance') ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Trở về</a>
+            <div class="card-header">
+                <i class="bi bi-tools me-2 text-warning"></i>Thông tin phiếu bảo trì
             </div>
             <div class="card-body p-4">
                 <form action="<?= url('maintenance/store') ?>" method="POST">

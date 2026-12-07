@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * File: public/index.php
  * Front Controller: Tiếp nhận tất cả các request, khởi tạo cấu hình và điều hướng Router

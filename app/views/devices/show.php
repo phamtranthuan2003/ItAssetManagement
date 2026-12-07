@@ -1,11 +1,11 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-head">
     <div>
         <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
-            <span>STT <?= (int)$device['id'] ?></span>
+            <span><i class="bi bi-hdd me-2 text-primary"></i>Thiết bị #<?= (int)$device['id'] ?></span>
             <?= renderStatusBadge($device['status']) ?>
             <?= renderConditionBadge($device['condition_state']) ?>
         </h4>
-        <div class="text-muted small">
+        <div class="subtitle">
             <?= e($device['type']) ?> &bull; <?= e($device['brand']) ?> <?= e($device['model']) ?> &bull; Serial: <code><?= e($device['serial_number'] ?? 'Chưa có') ?></code>
         </div>
     </div>

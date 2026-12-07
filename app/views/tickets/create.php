@@ -1,3 +1,13 @@
+<div class="page-head">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>Lập phiếu thiết bị</h4>
+        <div class="subtitle">Cấp phát, chuyển giao hoặc thu hồi thiết bị với đầy đủ người nhận và phòng ban.</div>
+    </div>
+    <a href="<?= url('tickets') ?>" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Danh sách phiếu
+    </a>
+</div>
+
 <div class="row justify-content-center">
     <div class="col-lg-11">
         <div class="card">
@@ -188,7 +198,8 @@
 
                     <?php if ($type === 'revocation'): ?>
                     <div class="alert alert-info py-2 small">
-                        Màn hình đang ghép với PC sẽ được thu hồi cùng PC. Nếu cần ghi nhận tình trạng riêng cho màn hình, hãy thêm màn hình thành một dòng trong phiếu; nếu không, hệ thống mặc định màn hình ở tình trạng tốt.
+                        <i class="bi bi-info-circle me-1"></i>
+                        Chọn PC: hệ thống tự thu hồi kèm các màn hình đang ghép. Chọn riêng một màn hình: hệ thống thu hồi đúng màn hình đó và tự tách khỏi PC (dùng khi cần thay màn hình mới).
                     </div>
                     <?php endif; ?>
 
@@ -280,6 +291,19 @@
                                             </div>
                                             <div class="form-text">Tích chọn một hoặc nhiều màn hình. Mỗi màn hình được ghi riêng trong phiếu và tự chuyển/thu hồi cùng PC.</div>
                                         </div>
+                                        <div class="mt-2 d-none" data-pair-pc-field>
+                                            <label class="form-label small fw-semibold mb-1">Ghép màn hình này vào PC đã cấp (không bắt buộc)</label>
+                                            <select name="pair_pc_id[]" class="form-select form-select-sm" data-pair-pc-select>
+                                                <option value="">-- Không ghép PC --</option>
+                                                <?php foreach ($allocatedDevices as $pc): ?>
+                                                    <?php if (strcasecmp(trim((string)$pc['type']), 'PC') !== 0) { continue; } ?>
+                                                    <option value="<?= (int)$pc['id'] ?>" data-employee-id="<?= (int)$pc['current_employee_id'] ?>">
+                                                        PC #<?= (int)$pc['id'] ?> - <?= e(trim(($pc['brand'] ?? '') . ' ' . ($pc['model'] ?? ''))) ?> - Đang cấp: <?= e($pc['employee_name'] ?? 'Chưa rõ') ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <div class="form-text">Dùng khi cấp màn hình thay thế cho màn hình cũ của PC đã cấp cho nhân viên.</div>
+                                        </div>
                                         <?php endif; ?>
                                     </td>
                                     <td>
@@ -359,8 +383,27 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!deviceSelect || !monitorField) return;
 
             const selectedType = (deviceSelect.selectedOptions.length > 0 && deviceSelect.selectedOptions[0].dataset.deviceType) || '';
-            const isPc = selectedType.trim().toLocaleLowerCase() === 'pc';
+            const normalizedType = selectedType.trim().toLocaleLowerCase();
+            const isPc = normalizedType === 'pc';
+            const isMonitor = ['mh', 'màn hình', 'màn hình rời', 'monitor'].includes(normalizedType);
             monitorField.classList.toggle('d-none', !isPc);
+
+            const pairField = row.querySelector('[data-pair-pc-field]');
+            const pairSelect = row.querySelector('[data-pair-pc-select]');
+            if (pairField) pairField.classList.toggle('d-none', !isMonitor);
+            if (pairSelect) {
+                const employeeSelect = document.getElementById('toEmployeeSelect');
+                const employeeId = employeeSelect ? employeeSelect.value : '';
+                Array.from(pairSelect.options).forEach(function (option) {
+                    if (!option.value) return;
+                    option.hidden = !!employeeId && option.dataset.employeeId !== employeeId;
+                });
+                const currentOption = pairSelect.selectedOptions[0];
+                if (currentOption && currentOption.hidden) {
+                    pairSelect.value = '';
+                }
+            }
+
             const selectedCount = row.querySelectorAll('[data-paired-monitor-option]:checked').length;
             const countBadge = row.querySelector('[data-paired-monitor-count]');
             if (countBadge) countBadge.textContent = `${selectedCount} đã chọn`;
@@ -432,6 +475,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateAllocationRows();
             }
         });
+        const allocationEmployeeSelect = document.getElementById('toEmployeeSelect');
+        if (allocationEmployeeSelect) {
+            allocationEmployeeSelect.addEventListener('change', updateAllocationRows);
+        }
         updateAllocationRows();
     }
 

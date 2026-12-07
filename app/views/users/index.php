@@ -1,7 +1,7 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-head">
     <div>
-        <h4 class="fw-bold mb-1">Quản lý Tài Khoản Hệ Thống</h4>
-        <div class="text-muted small">Tạo tài khoản và gán role đã cấu hình trong phần quản lý vai trò.</div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-people me-2 text-primary"></i>Quản lý Tài khoản hệ thống</h4>
+        <div class="subtitle">Tạo tài khoản và gán vai trò đã cấu hình trong phần quản lý vai trò.</div>
     </div>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
         <i class="bi bi-person-plus me-1"></i> Tạo tài khoản mới

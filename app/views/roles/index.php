@@ -1,7 +1,7 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-head">
     <div>
-        <h4 class="fw-bold mb-1">Quản lý vai trò & quyền (RBAC)</h4>
-        <div class="text-muted small">Chọn chính xác màn hình và thao tác mà từng nhóm tài khoản được phép sử dụng.</div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-shield-lock me-2 text-primary"></i>Vai trò &amp; phân quyền</h4>
+        <div class="subtitle">Chọn chính xác màn hình và thao tác mà từng nhóm tài khoản được phép sử dụng.</div>
     </div>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createRoleModal">
         <i class="bi bi-plus-lg me-1"></i> Tạo vai trò
