@@ -34,7 +34,7 @@ class TicketDetail extends Model {
         $sql = "SELECT td.*, d.device_code, d.type, d.brand, d.model, d.serial_number,
                        d.condition_state, d.paired_pc_id, pc.device_code AS paired_pc_code,
                        s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity,
-                       s.hdd_capacity, s.gpu, s.screen_size,
+                       s.hdd_capacity, s.gpu,
                        (SELECT GROUP_CONCAT(
                            CONCAT_WS(' ', pm.device_code, NULLIF(TRIM(pm.brand), ''), NULLIF(TRIM(pm.model), ''))
                            ORDER BY pm.id SEPARATOR ', '

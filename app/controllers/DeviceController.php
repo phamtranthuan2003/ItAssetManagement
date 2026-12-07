@@ -110,31 +110,11 @@ class DeviceController extends Controller {
         $ssdCapacity = $this->post('ssd_capacity', '');
         $hddCapacity = $this->post('hdd_capacity', '');
         $gpu = $this->post('gpu', '');
-        $screenSize = $this->post('screen_size', '');
         $specNotes = $this->post('spec_notes', '');
-        $hasMonitors = $this->post('has_monitors', '') === '1';
-        $monitors = $this->post('monitors', []);
-        if (!is_array($monitors)) {
-            $monitors = [];
-        }
-        $monitors = array_values(array_filter($monitors, static function ($monitor): bool {
-            if (!is_array($monitor)) {
-                return false;
-            }
-            foreach (['brand', 'model', 'size'] as $field) {
-                if (isset($monitor[$field]) && is_scalar($monitor[$field]) && trim((string)$monitor[$field]) !== '') {
-                    return true;
-                }
-            }
-            return false;
-        }));
 
         // Validate cơ bản
         if ($type === '') {
             redirect('devices/create', 'Vui lòng nhập loại thiết bị!', 'danger');
-        }
-        if ($hasMonitors && !$this->areMonitorDetailsValid($monitors)) {
-            redirect('devices/create', 'Vui lòng nhập hãng và kích thước hợp lệ cho từng màn hình đi kèm!', 'danger');
         }
 
         try {
@@ -158,8 +138,6 @@ class DeviceController extends Controller {
                 'ssd_capacity' => $ssdCapacity,
                 'hdd_capacity' => $hddCapacity,
                 'gpu'          => $gpu,
-                'screen_size'  => $screenSize,
-                'monitors'     => $hasMonitors ? $monitors : [],
                 'spec_notes'   => $specNotes
             ];
 
@@ -239,24 +217,7 @@ class DeviceController extends Controller {
         $ssdCapacity = $this->post('ssd_capacity', '');
         $hddCapacity = $this->post('hdd_capacity', '');
         $gpu = $this->post('gpu', '');
-        $screenSize = $this->post('screen_size', '');
         $specNotes = $this->post('spec_notes', '');
-        $hasMonitors = $this->post('has_monitors', '') === '1';
-        $monitors = $this->post('monitors', []);
-        if (!is_array($monitors)) {
-            $monitors = [];
-        }
-        $monitors = array_values(array_filter($monitors, static function ($monitor): bool {
-            if (!is_array($monitor)) {
-                return false;
-            }
-            foreach (['brand', 'model', 'size'] as $field) {
-                if (isset($monitor[$field]) && is_scalar($monitor[$field]) && trim((string)$monitor[$field]) !== '') {
-                    return true;
-                }
-            }
-            return false;
-        }));
 
         if ($type === '') {
             redirect($this->returnTo("devices/{$id}/edit", 'devices'), 'Vui lòng nhập loại thiết bị!', 'danger');
@@ -279,10 +240,6 @@ class DeviceController extends Controller {
                 'danger'
             );
         }
-        if ($hasMonitors && !$this->areMonitorDetailsValid($monitors)) {
-            redirect($this->returnTo("devices/{$id}/edit", 'devices'), 'Vui lòng nhập hãng và kích thước hợp lệ cho từng màn hình đi kèm!', 'danger');
-        }
-
         try {
             $deviceData = [
                 'type'            => $type,
@@ -304,8 +261,6 @@ class DeviceController extends Controller {
                 'ssd_capacity' => $ssdCapacity,
                 'hdd_capacity' => $hddCapacity,
                 'gpu'          => $gpu,
-                'screen_size'  => $screenSize,
-                'monitors'     => $hasMonitors ? $monitors : [],
                 'spec_notes'   => $specNotes
             ];
 
@@ -315,22 +270,6 @@ class DeviceController extends Controller {
             redirect($this->returnTo("devices/{$id}/edit", 'devices'), 'Lỗi cập nhật: ' . $e->getMessage(), 'danger');
         }
 
-    }
-
-    private function areMonitorDetailsValid(array $monitors): bool {
-        if (count($monitors) < 1) {
-            return false;
-        }
-
-        foreach ($monitors as $monitor) {
-            $brand = isset($monitor['brand']) && is_scalar($monitor['brand']) ? trim((string)$monitor['brand']) : '';
-            $size = $monitor['size'] ?? '';
-            if ($brand === '' || !is_scalar($size) || !is_numeric($size) || (float)$size < 1 || (float)$size > 100) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /**
@@ -435,7 +374,6 @@ class DeviceController extends Controller {
             'SSD',
             'HDD',
             'GPU',
-            'Màn Hình',
             'Người Đang Giữ',
             'Phòng Ban',
             'Ngày Nhập Kho',
@@ -461,14 +399,6 @@ class DeviceController extends Controller {
                 default          => $d['condition_state']
             };
 
-            $screenDetails = [];
-            if (!empty($d['screen_size'])) {
-                $screenDetails[] = 'Màn hình tích hợp: ' . $d['screen_size'];
-            }
-            if (!empty($d['monitor_details'])) {
-                $screenDetails[] = 'Màn hình đi kèm: ' . $d['monitor_details'];
-            }
-
             fputcsv($output, [
                 $stt++,
                 $d['id'],
@@ -484,7 +414,6 @@ class DeviceController extends Controller {
                 $d['ssd_capacity'] ?? '',
                 $d['hdd_capacity'] ?? '',
                 $d['gpu'] ?? '',
-                implode('; ', $screenDetails),
                 $d['employee_name'] ?? 'Trong kho',
                 $d['department_name'] ?? '',
                 $d['import_date'],

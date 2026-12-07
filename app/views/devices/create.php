@@ -96,48 +96,6 @@
                             <input type="text" name="mainboard" class="form-control" placeholder="VD: ASUS B660M, MSI B550M, Dell Proprietary...">
                         </div>
 
-                        <div class="col-md-6" id="fieldScreenSize">
-                            <label class="form-label fw-semibold" id="screenSizeLabel">Màn hình tích hợp (nếu có)</label>
-                            <input type="text" name="screen_size" class="form-control" placeholder="VD: 14 inch Full HD IPS 300 nits">
-                        </div>
-
-                        <div class="col-12" data-monitor-spec>
-                            <div class="form-check">
-                                <input type="checkbox" name="has_monitors" id="hasMonitors" class="form-check-input" value="1">
-                                <label class="form-check-label fw-semibold" for="hasMonitors">Có kèm màn hình rời</label>
-                            </div>
-                            <div class="form-text">Thông tin bên dưới chỉ mô tả cấu hình. Muốn cấp phát và theo dõi riêng, hãy nhập màn hình thành thiết bị loại “Màn hình”.</div>
-                        </div>
-                        <div class="col-12 d-none" id="monitorFields" data-monitor-spec>
-                            <div id="monitorList" class="d-flex flex-column gap-3"></div>
-                            <button type="button" class="btn btn-outline-primary btn-sm mt-3" id="addMonitor">
-                                <i class="bi bi-plus-lg me-1"></i> Thêm màn hình
-                            </button>
-                            <template id="monitorTemplate">
-                                <div class="monitor-row border rounded p-3">
-                                    <div class="row g-3 align-items-end">
-                                        <div class="col-md-4">
-                                            <label class="form-label fw-semibold">Hãng màn hình <span class="text-danger">*</span></label>
-                                            <input type="text" data-field="brand" class="form-control" placeholder="VD: Dell, LG, Samsung">
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label fw-semibold">Model màn hình</label>
-                                            <input type="text" data-field="model" class="form-control" placeholder="Không bắt buộc">
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label fw-semibold">Kích thước (inch) <span class="text-danger">*</span></label>
-                                            <input type="number" data-field="size" class="form-control" min="1" max="100" step="0.1" placeholder="VD: 24">
-                                        </div>
-                                        <div class="col-md-1">
-                                            <button type="button" class="btn btn-outline-danger w-100 remove-monitor" aria-label="Xóa màn hình">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
-
                         <div class="col-md-3" data-spec-hardware>
                             <label class="form-label fw-semibold">Dung lượng RAM (GB)</label>
                             <input type="number" name="ram_gb" class="form-control" min="1" max="512">
@@ -186,55 +144,4 @@
         </div>
     </div>
 
-    <script>
-        const hasMonitors = document.getElementById('hasMonitors');
-        const monitorFields = document.getElementById('monitorFields');
-        const monitorList = document.getElementById('monitorList');
-        const monitorTemplate = document.getElementById('monitorTemplate');
-
-        function addMonitor(values = {}) {
-            const row = monitorTemplate.content.firstElementChild.cloneNode(true);
-            const index = monitorList.children.length;
-            row.querySelectorAll('[data-field]').forEach((input) => {
-                const field = input.dataset.field;
-                input.name = `monitors[${index}][${field}]`;
-                input.value = values[field] || '';
-            });
-            row.querySelector('.remove-monitor').addEventListener('click', () => {
-                row.remove();
-                if (monitorList.children.length === 0) {
-                    hasMonitors.checked = false;
-                    toggleMonitorFields();
-                } else {
-                    renumberMonitors();
-                }
-            });
-            monitorList.appendChild(row);
-            toggleMonitorFields();
-        }
-
-        function renumberMonitors() {
-            monitorList.querySelectorAll('.monitor-row').forEach((row, index) => {
-                row.querySelectorAll('[data-field]').forEach((input) => {
-                    input.name = `monitors[${index}][${input.dataset.field}]`;
-                });
-            });
-        }
-
-        function toggleMonitorFields() {
-            const enabled = hasMonitors.checked;
-            monitorFields.classList.toggle('d-none', !enabled);
-            monitorList.querySelectorAll('[data-field]').forEach((input) => {
-                input.disabled = !enabled;
-                input.required = enabled && (input.dataset.field === 'brand' || input.dataset.field === 'size');
-            });
-            if (enabled && monitorList.children.length === 0) {
-                addMonitor();
-            }
-        }
-
-        hasMonitors.addEventListener('change', toggleMonitorFields);
-        document.getElementById('addMonitor').addEventListener('click', () => addMonitor());
-        toggleMonitorFields();
-    </script>
 </div>

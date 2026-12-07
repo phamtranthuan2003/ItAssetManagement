@@ -441,7 +441,6 @@ $conditionLabels = [
                         'SSD' => $row['ssd_capacity'] ?? null,
                         'HDD' => $row['hdd_capacity'] ?? null,
                         'GPU' => $row['gpu'] ?? null,
-                        'Màn hình' => !empty($row['screen_size']) ? $row['screen_size'] . ' inch' : null,
                     ] as $label => $value) {
                         if ($value !== null && trim((string)$value) !== '') {
                             $configuration[] = $label . ': ' . $value;

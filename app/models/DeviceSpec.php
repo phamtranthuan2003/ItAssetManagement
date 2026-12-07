@@ -21,8 +21,8 @@ class DeviceSpec extends Model {
      * Tạo mới thông tin cấu hình
      */
     public function create(int $deviceId, array $data): bool {
-        $sql = "INSERT INTO {$this->table} (device_id, cpu, mainboard, ram_gb, ram_type, ssd_capacity, hdd_capacity, gpu, screen_size, notes)
-                VALUES (:device_id, :cpu, :mainboard, :ram_gb, :ram_type, :ssd_capacity, :hdd_capacity, :gpu, :screen_size, :notes)";
+        $sql = "INSERT INTO {$this->table} (device_id, cpu, mainboard, ram_gb, ram_type, ssd_capacity, hdd_capacity, gpu, notes)
+                VALUES (:device_id, :cpu, :mainboard, :ram_gb, :ram_type, :ssd_capacity, :hdd_capacity, :gpu, :notes)";
         return (bool)$this->query($sql, [
             'device_id'    => $deviceId,
             'cpu'          => !empty($data['cpu']) ? trim($data['cpu']) : null,
@@ -32,7 +32,6 @@ class DeviceSpec extends Model {
             'ssd_capacity' => !empty($data['ssd_capacity']) ? trim($data['ssd_capacity']) : null,
             'hdd_capacity' => !empty($data['hdd_capacity']) ? trim($data['hdd_capacity']) : null,
             'gpu'          => !empty($data['gpu']) ? trim($data['gpu']) : null,
-            'screen_size'  => !empty($data['screen_size']) ? trim($data['screen_size']) : null,
             'notes'        => !empty($data['spec_notes']) ? trim($data['spec_notes']) : null
         ]);
     }
@@ -54,7 +53,6 @@ class DeviceSpec extends Model {
                     ssd_capacity = :ssd_capacity, 
                     hdd_capacity = :hdd_capacity, 
                     gpu = :gpu, 
-                    screen_size = :screen_size, 
                     notes = :notes
                 WHERE device_id = :device_id";
 
@@ -67,7 +65,6 @@ class DeviceSpec extends Model {
             'ssd_capacity' => !empty($data['ssd_capacity']) ? trim($data['ssd_capacity']) : null,
             'hdd_capacity' => !empty($data['hdd_capacity']) ? trim($data['hdd_capacity']) : null,
             'gpu'          => !empty($data['gpu']) ? trim($data['gpu']) : null,
-            'screen_size'  => !empty($data['screen_size']) ? trim($data['screen_size']) : null,
             'notes'        => !empty($data['spec_notes']) ? trim($data['spec_notes']) : null
         ]);
     }

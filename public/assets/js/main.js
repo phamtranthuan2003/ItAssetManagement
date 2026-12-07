@@ -271,30 +271,12 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-spec-hardware]').forEach(function (field) {
                 field.classList.toggle('d-none', !isPcLike);
             });
-            document.querySelectorAll('[data-monitor-spec]').forEach(function (field) {
-                if (field.id === 'monitorFields') {
-                    return;
-                }
-                field.classList.toggle('d-none', !isPcLike);
-            });
 
             const monitorHint = document.getElementById('monitorHint');
             if (monitorHint) {
                 monitorHint.classList.toggle('d-none', !isMonitor);
             }
 
-            const screenSizeLabel = document.getElementById('screenSizeLabel');
-            if (screenSizeLabel) {
-                screenSizeLabel.textContent = isMonitor
-                    ? 'Kích thước màn hình (inch)'
-                    : 'Màn hình tích hợp (nếu có)';
-            }
-
-            const hasMonitors = document.getElementById('hasMonitors');
-            if (hasMonitors && !isPcLike) {
-                hasMonitors.checked = false;
-                hasMonitors.dispatchEvent(new Event('change'));
-            }
         }
 
         ['input', 'change'].forEach(function (eventName) {

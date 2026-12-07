@@ -128,7 +128,7 @@ class Device extends Model {
         $offset = ($page - 1) * $perPage;
 
         $sql = "SELECT d.*, 
-                       s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity, s.hdd_capacity, s.gpu, s.screen_size,
+                       s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity, s.hdd_capacity, s.gpu,
                        e.fullname AS employee_name, e.code AS employee_code,
                        dep.name AS department_name, dep.code AS department_code
                 FROM {$this->table} d
@@ -163,13 +163,7 @@ class Device extends Model {
         [$whereClause, $params] = $this->buildFilterConditions($filters);
 
         $sql = "SELECT d.*, 
-                       s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity, s.hdd_capacity, s.gpu, s.screen_size,
-                       (SELECT GROUP_CONCAT(
-                           CONCAT_WS(' ', NULLIF(TRIM(dm.brand), ''), NULLIF(TRIM(dm.model), ''), IF(dm.size IS NOT NULL, CONCAT(dm.size, ' inch'), NULL))
-                           ORDER BY dm.monitor_no SEPARATOR '; '
-                       )
-                        FROM device_monitors dm
-                        WHERE dm.device_id = d.id) AS monitor_details,
+                       s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity, s.hdd_capacity, s.gpu,
                        e.fullname AS employee_name, e.code AS employee_code,
                        dep.name AS department_name
                 FROM {$this->table} d
@@ -216,7 +210,7 @@ class Device extends Model {
      */
     public function findByIdWithSpec(int $id): ?array {
         $sql = "SELECT d.*, 
-                       s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity, s.hdd_capacity, s.gpu, s.screen_size,
+                       s.cpu, s.mainboard, s.ram_gb, s.ram_type, s.ssd_capacity, s.hdd_capacity, s.gpu,
                        s.notes AS spec_notes,
                        e.fullname AS employee_name, e.code AS employee_code, e.phone AS employee_phone, e.email AS employee_email,
                        dep.name AS department_name, dep.code AS department_code,
@@ -230,10 +224,6 @@ class Device extends Model {
 
         $device = $this->fetch($sql, ['id' => $id]);
         if ($device) {
-            $device['monitors'] = $this->fetchAll(
-                "SELECT brand, model, size FROM device_monitors WHERE device_id = :device_id ORDER BY monitor_no ASC",
-                ['device_id' => $id]
-            );
             $device['paired_monitors'] = $this->fetchAll(
                 "SELECT id, device_code, type, brand, model, serial_number, status
                  FROM {$this->table}
@@ -305,7 +295,6 @@ class Device extends Model {
             // Lưu cấu hình chi tiết
             $specModel = new DeviceSpec();
             $specModel->create($deviceId, $specData);
-            $this->replaceMonitors($deviceId, $specData['monitors'] ?? []);
 
             // Ghi nhật ký lịch sử nhập kho
             $historyModel = new DeviceHistory();
@@ -359,7 +348,6 @@ class Device extends Model {
             // Cập nhật cấu hình
             $specModel = new DeviceSpec();
             $specModel->update($id, $specData);
-            $this->replaceMonitors($id, $specData['monitors'] ?? []);
 
             $this->commit();
             return true;
@@ -368,24 +356,6 @@ class Device extends Model {
             throw $e;
         }
 
-    }
-
-    private function replaceMonitors(int $deviceId, array $monitors): void {
-        $this->query("DELETE FROM device_monitors WHERE device_id = :device_id", ['device_id' => $deviceId]);
-        $sql = "INSERT INTO device_monitors (device_id, monitor_no, brand, model, size)
-                VALUES (:device_id, :monitor_no, :brand, :model, :size)";
-        foreach (array_values($monitors) as $index => $monitor) {
-            if (!is_array($monitor)) {
-                continue;
-            }
-            $this->query($sql, [
-                'device_id' => $deviceId,
-                'monitor_no' => $index + 1,
-                'brand' => trim((string)($monitor['brand'] ?? '')),
-                'model' => !empty($monitor['model']) ? trim((string)$monitor['model']) : null,
-                'size' => (float)($monitor['size'] ?? 0)
-            ]);
-        }
     }
 
     /**
