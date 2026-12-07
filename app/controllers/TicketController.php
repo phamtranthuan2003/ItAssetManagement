@@ -42,6 +42,7 @@ class TicketController extends Controller {
         $filters = [
             'type' => $type,
             'status' => $status,
+            'keyword' => trim((string)$this->get('keyword', '')),
             'to_employee_id' => $this->get('to_employee_id', ''),
             'created_by' => $this->get('created_by', '')
         ];

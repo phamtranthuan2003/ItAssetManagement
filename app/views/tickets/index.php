@@ -53,6 +53,14 @@
 
         <!-- BỘ LỌC -->
         <form action="<?= url('tickets') ?>" method="GET" class="row g-2 align-items-end" data-auto-filter data-live-filter>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Tìm theo mã phiếu</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" name="keyword" class="form-control" placeholder="VD: PX-20261207-7962" value="<?= e($filters['keyword'] ?? '') ?>" data-debounce-filter autocomplete="off">
+                </div>
+            </div>
+
             <div class="col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold">Loại nghiệp vụ</label>
                 <select name="type" class="form-select form-select-sm">
@@ -139,7 +147,7 @@
             <tbody>
                 <?php if (empty($tickets)): ?>
                 <tr>
-                    <td colspan="9" class="text-center py-4 text-muted"><?= !empty($filters['to_employee_id']) || !empty($filters['created_by']) || !empty($type) || !empty($status) ? 'Không có kết quả phù hợp với bộ lọc.' : 'Chưa có phiếu nào được tạo.' ?></td>
+                    <td colspan="9" class="text-center py-4 text-muted"><?= !empty($filters['keyword']) || !empty($filters['to_employee_id']) || !empty($filters['created_by']) || !empty($type) || !empty($status) ? 'Không có kết quả phù hợp với bộ lọc.' : 'Chưa có phiếu nào được tạo.' ?></td>
                 </tr>
                 <?php else: ?>
                     <?php foreach ($tickets as $t): ?>

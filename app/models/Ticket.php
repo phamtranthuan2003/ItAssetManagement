@@ -70,6 +70,11 @@ class Ticket extends Model {
             $params['status'] = $status;
         }
 
+        if (!empty($filters['keyword'])) {
+            $where[] = "t.ticket_code LIKE :keyword";
+            $params['keyword'] = '%' . $filters['keyword'] . '%';
+        }
+
         if (!empty($filters['to_employee_id'])) {
             $where[] = "t.to_employee_id = :to_employee_id";
             $params['to_employee_id'] = (int)$filters['to_employee_id'];

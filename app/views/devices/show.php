@@ -250,6 +250,20 @@
                         <small class="text-muted"><?= formatDateTime($item['action_date']) ?></small>
                     </div>
                     <div class="mt-1 text-secondary"><?= e($item['description']) ?></div>
+                    <?php if (!empty($item['from_employee_name']) || !empty($item['to_employee_name'])): ?>
+                    <div class="mt-2 d-flex flex-wrap gap-2">
+                        <?php if (!empty($item['from_employee_name'])): ?>
+                        <span class="badge rounded-pill bg-light text-secondary border fw-normal">
+                            <i class="bi bi-person-dash me-1"></i>Từ: <?= e($item['from_employee_name']) ?><?= !empty($item['from_dept_name']) ? ' — ' . e($item['from_dept_name']) : '' ?>
+                        </span>
+                        <?php endif; ?>
+                        <?php if (!empty($item['to_employee_name'])): ?>
+                        <span class="badge rounded-pill bg-light text-secondary border fw-normal">
+                            <i class="bi bi-person-check me-1"></i>Cấp cho: <?= e($item['to_employee_name']) ?><?= !empty($item['to_dept_name']) ? ' — ' . e($item['to_dept_name']) : '' ?>
+                        </span>
+                        <?php endif; ?>
+                    </div>
+                    <?php endif; ?>
                 </div>
                 <?php endforeach; ?>
             </div>
