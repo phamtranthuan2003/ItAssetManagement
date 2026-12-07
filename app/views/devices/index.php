@@ -141,7 +141,7 @@ $paginationLinks = static function (int $page, int $totalPages) use ($filters): 
 
             <div class="col-md-3">
                 <label class="form-label">Phòng ban sử dụng</label>
-                <select name="department_id" class="form-select" data-department-employee-filter>
+                <select name="department_id" id="deviceDepartmentFilter" class="form-select" data-department-employee-filter>
                     <option value="">Tất cả phòng ban</option>
                     <?php foreach ($departments as $dept): ?>
                         <option value="<?= $dept['id'] ?>" <?= $filters['department_id'] == $dept['id'] ? 'selected' : '' ?>>
@@ -153,12 +153,20 @@ $paginationLinks = static function (int $page, int $totalPages) use ($filters): 
 
             <div class="col-md-3">
                 <label class="form-label">Người đang sử dụng</label>
-                <select name="employee_id" class="form-select" data-department-filtered-employee>
+                <select
+                    name="employee_id"
+                    class="form-select"
+                    data-department-filtered-employee
+                    data-remote-url="<?= url('api/options/employees') ?>"
+                    data-remote-label="compact"
+                    data-remote-department-select="deviceDepartmentFilter">
                     <option value="">Tất cả người dùng</option>
                     <?php foreach ($employees as $employee): ?>
-                        <option value="<?= (int)$employee['id'] ?>" data-department-id="<?= (int)$employee['department_id'] ?>" <?= (string)$filters['employee_id'] === (string)$employee['id'] ? 'selected' : '' ?>>
+                        <?php if ((string)$filters['employee_id'] === (string)$employee['id']): ?>
+                        <option value="<?= (int)$employee['id'] ?>" data-department-id="<?= (int)$employee['department_id'] ?>" selected>
                             <?= e($employee['fullname']) ?> (<?= e($employee['code']) ?>)
                         </option>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
             </div>

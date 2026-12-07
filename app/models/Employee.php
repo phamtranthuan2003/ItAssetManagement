@@ -97,6 +97,44 @@ class Employee extends Model {
     }
 
     /**
+     * Tìm nhân viên cho dropdown tải dần (keyword + phòng ban + trạng thái)
+     */
+    public function searchForSelect(string $keyword = '', ?int $departmentId = null, ?string $status = null, int $limit = 20, int $offset = 0): array {
+        $where = [];
+        $params = [];
+
+        if ($status !== null && $status !== '') {
+            $where[] = 'e.status = :status';
+            $params['status'] = $status;
+        }
+
+        if ($departmentId !== null && $departmentId > 0) {
+            $where[] = 'e.department_id = :department_id';
+            $params['department_id'] = $departmentId;
+        }
+
+        if (trim($keyword) !== '') {
+            $term = '%' . trim($keyword) . '%';
+            $where[] = '(e.fullname LIKE :kw_name OR e.code LIKE :kw_code)';
+            $params['kw_name'] = $term;
+            $params['kw_code'] = $term;
+        }
+
+        $limit = max(1, min(50, $limit));
+        $offset = max(0, $offset);
+        $whereClause = !empty($where) ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $sql = "SELECT e.id, e.code, e.fullname, e.department_id, d.name AS department_name
+                FROM {$this->table} e
+                JOIN departments d ON e.department_id = d.id
+                {$whereClause}
+                ORDER BY e.fullname ASC, e.id ASC
+                LIMIT {$limit} OFFSET {$offset}";
+
+        return $this->fetchAll($sql, $params);
+    }
+
+    /**
      * Tìm nhân viên theo ID kèm tên phòng ban
      */
     public function findById(int $id): ?array {

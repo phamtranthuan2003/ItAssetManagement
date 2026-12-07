@@ -15,12 +15,19 @@
         <form action="<?= url('maintenance') ?>" method="GET" class="row g-3 align-items-end" data-auto-filter data-live-filter>
             <div class="col-md-3">
                 <label class="form-label small fw-semibold">Thiết bị</label>
-                <select name="device_id" class="form-select form-select-sm">
+                <select
+                    name="device_id"
+                    class="form-select form-select-sm"
+                    data-remote-url="<?= url('api/options/devices') ?>"
+                    data-remote-scope="all"
+                    data-remote-variant="filter">
                     <option value="">-- Tất cả thiết bị --</option>
                     <?php foreach ($devices as $device): ?>
-                        <option value="<?= (int)$device['id'] ?>" <?= (string)$filters['device_id'] === (string)$device['id'] ? 'selected' : '' ?>>
+                        <?php if ((string)$filters['device_id'] === (string)$device['id']): ?>
+                        <option value="<?= (int)$device['id'] ?>" selected>
                             STT <?= (int)$device['id'] ?> - <?= e(trim(($device['type'] ?? '') . ' ' . ($device['brand'] ?? '') . ' ' . ($device['model'] ?? ''))) ?>
                         </option>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
             </div>

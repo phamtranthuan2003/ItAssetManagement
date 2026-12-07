@@ -105,5 +105,11 @@ $router->post('roles/store', 'RoleController@store');
 $router->post('roles/{id}/permissions', 'RoleController@updatePermissions');
 $router->post('roles/{id}/delete', 'RoleController@delete');
 
+// ==========================================
+// 10. API TÙY CHỌN TẢI DẦN (JSON)
+// ==========================================
+$router->get('api/options/employees', 'OptionController@employees');
+$router->get('api/options/devices', 'OptionController@devices');
+
 // Tiến hành điều phối request
 $router->dispatch();

@@ -1599,6 +1599,8 @@ code {
 }
 
 .employee-select-options {
+    max-height: 258px;
+    overflow-y: auto;
     border-radius: 12px;
     border: 1px solid var(--line);
     box-shadow: 0 24px 50px -30px rgba(15, 23, 42, .5);

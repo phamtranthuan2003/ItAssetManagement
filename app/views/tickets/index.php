@@ -84,16 +84,22 @@
 
             <div class="col-sm-6 col-lg-3">
                 <label class="form-label small fw-semibold">Người nhận</label>
-                <div class="employee-department-select dropdown position-relative" data-employee-search-select>
+                <div
+                    class="employee-department-select dropdown position-relative"
+                    data-employee-search-select
+                    data-remote-url="<?= url('api/options/employees') ?>"
+                    data-remote-label="compact">
                     <button type="button" class="form-select form-select-sm text-start" data-employee-select-toggle aria-haspopup="listbox" aria-expanded="false">
                         -- Tất cả người nhận --
                     </button>
                     <select name="to_employee_id" class="d-none" data-employee-select tabindex="-1" aria-hidden="true">
                         <option value="">-- Tất cả người nhận --</option>
                         <?php foreach ($employees as $employee): ?>
-                            <option value="<?= (int)$employee['id'] ?>" <?= (string)$filters['to_employee_id'] === (string)$employee['id'] ? 'selected' : '' ?>>
+                            <?php if ((string)$filters['to_employee_id'] === (string)$employee['id']): ?>
+                            <option value="<?= (int)$employee['id'] ?>" selected>
                                 <?= e($employee['fullname']) ?> (<?= e($employee['code']) ?>)
                             </option>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
                     <div class="dropdown-menu w-100 p-2" data-employee-select-menu>

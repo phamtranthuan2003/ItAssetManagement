@@ -300,107 +300,7 @@ document.addEventListener('DOMContentLoaded', function () {
         toggleReturnDate();
     }
 
-    // 4. Search and select devices from the maintenance dropdown.
-    document.querySelectorAll('[data-maintenance-device-picker]').forEach(function (picker) {
-        const deviceSelect = picker.querySelector('[data-maintenance-device-select]');
-        const toggle = picker.querySelector('[data-maintenance-device-toggle]');
-        const menu = picker.querySelector('[data-maintenance-device-menu]');
-        const searchInput = picker.querySelector('[data-maintenance-device-search]');
-        const optionsContainer = picker.querySelector('[data-maintenance-device-options]');
-        const noResults = picker.querySelector('[data-maintenance-device-no-results]');
-
-        if (!deviceSelect || !toggle || !menu || !searchInput || !optionsContainer || !noResults) {
-            return;
-        }
-
-        const options = Array.from(deviceSelect.options).slice(1);
-        const placeholder = deviceSelect.options[0].textContent.trim();
-        deviceSelect.classList.add('d-none');
-        deviceSelect.required = false;
-        toggle.classList.remove('d-none');
-
-        function renderOptions() {
-            optionsContainer.replaceChildren();
-            const query = searchInput.value.trim().toLocaleLowerCase();
-            let visibleCount = 0;
-
-            options.forEach(function (option) {
-                if (!option.textContent.toLocaleLowerCase().includes(query)) {
-                    return;
-                }
-
-                visibleCount += 1;
-                const item = document.createElement('button');
-                item.type = 'button';
-                item.className = 'dropdown-item text-wrap';
-                item.setAttribute('role', 'option');
-                item.setAttribute('aria-selected', deviceSelect.value === option.value ? 'true' : 'false');
-                item.textContent = option.textContent.trim();
-                item.addEventListener('click', function () {
-                    deviceSelect.value = option.value;
-                    deviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
-                    toggle.textContent = option.textContent.trim();
-                    searchInput.setCustomValidity('');
-                    closeMenu();
-                    toggle.focus();
-                });
-                optionsContainer.appendChild(item);
-            });
-
-            noResults.classList.toggle('d-none', visibleCount > 0);
-        }
-
-        function openMenu() {
-            menu.classList.add('show');
-            toggle.setAttribute('aria-expanded', 'true');
-            renderOptions();
-            searchInput.focus();
-        }
-
-        function closeMenu() {
-            menu.classList.remove('show');
-            toggle.setAttribute('aria-expanded', 'false');
-        }
-
-        toggle.textContent = deviceSelect.selectedOptions[0].value
-            ? deviceSelect.selectedOptions[0].textContent.trim()
-            : placeholder;
-        toggle.addEventListener('click', function () {
-            if (menu.classList.contains('show')) {
-                closeMenu();
-            } else {
-                openMenu();
-            }
-        });
-        searchInput.addEventListener('input', renderOptions);
-        searchInput.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                closeMenu();
-                toggle.focus();
-            }
-        });
-        document.addEventListener('click', function (event) {
-            if (!picker.contains(event.target)) {
-                closeMenu();
-            }
-        });
-
-        const form = deviceSelect.closest('form');
-        if (form) {
-            form.addEventListener('submit', function (event) {
-                if (deviceSelect.value) {
-                    return;
-                }
-
-                event.preventDefault();
-                searchInput.setCustomValidity('Vui lòng chọn thiết bị.');
-                openMenu();
-                searchInput.reportValidity();
-            });
-        }
-    });
-
-    // 5. Ô chọn dài: thêm thanh tìm kiếm bên trong dropdown
+    // 4. Ô chọn dài: thêm thanh tìm kiếm bên trong dropdown
     (function initSearchableSelects() {
         if (typeof HTMLSelectElement === 'undefined') {
             return;
@@ -435,7 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return option.value !== '';
             }).length;
             const wanted = select.dataset.searchable === '1';
-            return wanted || meaningful >= 12;
+            return wanted || meaningful >= 12 || Boolean(select.dataset.remoteUrl);
         }
 
         function enhance(select) {
@@ -474,6 +374,193 @@ document.addEventListener('DOMContentLoaded', function () {
             const label = toggle.querySelector('.ss-label');
             const searchInput = menu.querySelector('.ss-search');
             const optionsBox = menu.querySelector('.ss-options');
+
+            const remoteUrl = select.dataset.remoteUrl || '';
+            const linkedDepartmentSelect = select.dataset.remoteDepartmentSelect
+                ? document.getElementById(select.dataset.remoteDepartmentSelect)
+                : null;
+            const linkedEmployeeSelect = select.dataset.remoteEmployeeSelect
+                ? document.getElementById(select.dataset.remoteEmployeeSelect)
+                : null;
+            const remotePageSize = 20;
+            let remoteOffset = 0;
+            let remoteHasMore = true;
+            let remoteLoading = false;
+            let remoteSeq = 0;
+            let remoteAbort = null;
+            let remoteDebounce = null;
+
+            function remoteItemLabel(item) {
+                if (select.dataset.remoteLabel === 'compact') {
+                    return item.label_compact || item.label_full || item.label || '';
+                }
+                return item.label_full || item.label || item.label_compact || '';
+            }
+
+            function applyRemoteItem(option, item) {
+                option.textContent = remoteItemLabel(item);
+                if (item.type !== undefined && item.type !== null) {
+                    option.dataset.deviceType = item.type;
+                }
+                if (item.employee_id !== undefined && item.employee_id !== null) {
+                    option.dataset.employeeId = String(item.employee_id);
+                }
+                if (item.department_id !== undefined && item.department_id !== null) {
+                    option.dataset.departmentId = String(item.department_id);
+                }
+            }
+
+            function buildRemoteUrl(offset) {
+                const url = new URL(remoteUrl, window.location.href);
+                url.searchParams.set('q', searchInput.value.trim());
+                url.searchParams.set('limit', String(remotePageSize));
+                url.searchParams.set('offset', String(offset));
+                if (select.dataset.remoteScope) {
+                    url.searchParams.set('scope', select.dataset.remoteScope);
+                }
+                if (select.dataset.remoteVariant) {
+                    url.searchParams.set('variant', select.dataset.remoteVariant);
+                }
+                if (select.dataset.remoteStatus) {
+                    url.searchParams.set('status', select.dataset.remoteStatus);
+                }
+                if (linkedDepartmentSelect && linkedDepartmentSelect.value) {
+                    url.searchParams.set('department_id', linkedDepartmentSelect.value);
+                }
+                if (linkedEmployeeSelect && linkedEmployeeSelect.value) {
+                    url.searchParams.set('employee_id', linkedEmployeeSelect.value);
+                }
+                return url;
+            }
+
+            function showRemoteEmpty(show) {
+                let empty = optionsBox.querySelector('.ss-empty');
+                if (!show) {
+                    if (empty) {
+                        empty.remove();
+                    }
+                    return;
+                }
+                if (!empty) {
+                    empty = document.createElement('div');
+                    empty.className = 'ss-empty';
+                    empty.textContent = 'Không tìm thấy lựa chọn phù hợp.';
+                    optionsBox.appendChild(empty);
+                }
+            }
+
+            function ensureRemoteOption(item) {
+                let option = Array.from(select.options).find(function (candidate) {
+                    return candidate.value === String(item.id);
+                });
+                if (!option) {
+                    option = document.createElement('option');
+                    option.value = String(item.id);
+                    select.appendChild(option);
+                }
+                applyRemoteItem(option, item);
+                return option;
+            }
+
+            function createRemoteItem(item) {
+                const itemButton = document.createElement('button');
+                itemButton.type = 'button';
+                itemButton.className = 'ss-option';
+                itemButton.setAttribute('role', 'option');
+                itemButton.setAttribute('aria-selected', select.value === String(item.id) ? 'true' : 'false');
+                itemButton.textContent = remoteItemLabel(item);
+                itemButton.addEventListener('click', function () {
+                    const option = ensureRemoteOption(item);
+                    select.value = option.value;
+                    updateLabel();
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    close();
+                    toggle.focus();
+                });
+                return itemButton;
+            }
+
+            async function loadRemotePage(reset) {
+                if (!remoteUrl) {
+                    return;
+                }
+                if (reset) {
+                    if (remoteAbort) {
+                        remoteAbort.abort();
+                    }
+                    optionsBox.replaceChildren();
+                    remoteOffset = 0;
+                    remoteHasMore = true;
+                } else if (remoteLoading || !remoteHasMore) {
+                    return;
+                }
+
+                showRemoteEmpty(false);
+
+                const needsEmployee = select.dataset.remoteScope === 'allocated' ||
+                    select.dataset.remoteScope === 'allocated_pc';
+                if (needsEmployee && linkedEmployeeSelect && !linkedEmployeeSelect.value) {
+                    remoteHasMore = false;
+                    showRemoteEmpty(true);
+                    return;
+                }
+
+                const seq = ++remoteSeq;
+                remoteLoading = true;
+                remoteAbort = new AbortController();
+
+                const loader = document.createElement('div');
+                loader.className = 'd-flex justify-content-center py-2';
+                loader.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+                optionsBox.appendChild(loader);
+
+                try {
+                    const response = await fetch(buildRemoteUrl(remoteOffset), {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: remoteAbort.signal
+                    });
+                    if (!response.ok) {
+                        return;
+                    }
+                    const data = await response.json();
+                    if (seq !== remoteSeq) {
+                        return;
+                    }
+
+                    const items = Array.isArray(data.items) ? data.items : [];
+                    items.forEach(function (item) {
+                        optionsBox.appendChild(createRemoteItem(item));
+                    });
+                    remoteOffset += items.length;
+                    remoteHasMore = Boolean(data.has_more) && items.length > 0;
+
+                    if (!items.length && !optionsBox.querySelector('.ss-option')) {
+                        showRemoteEmpty(true);
+                    }
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        console.error(error);
+                    }
+                } finally {
+                    if (seq === remoteSeq) {
+                        remoteLoading = false;
+                        loader.remove();
+                    }
+                }
+            }
+
+            function applyRemotePlaceholder() {
+                const emptyText = select.dataset.remotePlaceholderEmpty || '';
+                const readyText = select.dataset.remotePlaceholderReady || '';
+                if (!emptyText && !readyText) {
+                    return;
+                }
+                if (select.options[0]) {
+                    select.options[0].textContent = linkedEmployeeSelect && !linkedEmployeeSelect.value
+                        ? (emptyText || readyText)
+                        : (readyText || emptyText);
+                }
+            }
 
             function selectedText() {
                 const option = select.options[select.selectedIndex];
@@ -550,7 +637,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 openedAt = Date.now();
                 searchInput.value = '';
-                renderOptions();
+                if (remoteUrl) {
+                    loadRemotePage(true);
+                } else {
+                    renderOptions();
+                }
                 wrapper.classList.add('open');
                 menu.classList.add('show');
                 toggle.setAttribute('aria-expanded', 'true');
@@ -604,7 +695,46 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
             select.addEventListener('change', updateLabel);
-            searchInput.addEventListener('input', renderOptions);
+            searchInput.addEventListener('input', function () {
+                if (!remoteUrl) {
+                    renderOptions();
+                    return;
+                }
+                window.clearTimeout(remoteDebounce);
+                remoteDebounce = window.setTimeout(function () {
+                    loadRemotePage(true);
+                }, 250);
+            });
+            if (remoteUrl) {
+                optionsBox.addEventListener('scroll', function () {
+                    if (optionsBox.scrollTop + optionsBox.clientHeight >= optionsBox.scrollHeight - 24) {
+                        loadRemotePage(false);
+                    }
+                });
+                if (linkedDepartmentSelect) {
+                    linkedDepartmentSelect.addEventListener('change', function () {
+                        if (select.value) {
+                            select.value = '';
+                            updateLabel();
+                        }
+                        if (menu.classList.contains('show')) {
+                            loadRemotePage(true);
+                        }
+                    });
+                }
+                if (linkedEmployeeSelect) {
+                    linkedEmployeeSelect.addEventListener('change', function () {
+                        if (select.value) {
+                            select.value = '';
+                            updateLabel();
+                        }
+                        applyRemotePlaceholder();
+                        if (menu.classList.contains('show')) {
+                            loadRemotePage(true);
+                        }
+                    });
+                }
+            }
             searchInput.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') {
                     event.preventDefault();
@@ -655,6 +785,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }, true);
             window.addEventListener('resize', close);
 
+            applyRemotePlaceholder();
             updateLabel();
             initialized.add(select);
         }

@@ -487,6 +487,70 @@ class Device extends Model {
         return $this->fetchAll($sql, $params);
     }
 
+    /**
+     * Tìm thiết bị cho dropdown tải dần theo phạm vi (in_stock, allocated, allocated_pc, all)
+     */
+    public function searchForSelect(string $scope = 'all', string $keyword = '', ?int $employeeId = null, int $limit = 20, int $offset = 0): array {
+        $where = [];
+        $params = [];
+
+        if ($scope === 'in_stock') {
+            $where[] = "d.status = 'in_stock' AND d.paired_pc_id IS NULL";
+        } elseif ($scope === 'allocated_pc') {
+            $where[] = "d.status = 'allocated' AND LOWER(TRIM(d.type)) = 'pc'";
+        } elseif ($scope === 'allocated') {
+            $where[] = "d.status = 'allocated'";
+        }
+
+        if ($employeeId !== null && $employeeId > 0) {
+            $where[] = 'd.current_employee_id = :employee_id';
+            $params['employee_id'] = $employeeId;
+        }
+
+        if (trim($keyword) !== '') {
+            $term = '%' . trim($keyword) . '%';
+            $likeParts = [
+                'CAST(d.id AS CHAR) LIKE :kw_id',
+                'd.device_code LIKE :kw_code',
+                'd.type LIKE :kw_type',
+                'd.brand LIKE :kw_brand',
+                'd.model LIKE :kw_model',
+                'd.serial_number LIKE :kw_serial'
+            ];
+            $params['kw_id'] = $term;
+            $params['kw_code'] = $term;
+            $params['kw_type'] = $term;
+            $params['kw_brand'] = $term;
+            $params['kw_model'] = $term;
+            $params['kw_serial'] = $term;
+
+            if ($scope === 'allocated' || $scope === 'allocated_pc') {
+                $likeParts[] = 'e.fullname LIKE :kw_employee';
+                $params['kw_employee'] = $term;
+            }
+
+            $where[] = '(' . implode(' OR ', $likeParts) . ')';
+        }
+
+        $limit = max(1, min(50, $limit));
+        $offset = max(0, $offset);
+        $whereClause = !empty($where) ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $sql = "SELECT d.id, d.device_code, d.type, d.brand, d.model, d.serial_number, d.status,
+                       d.current_employee_id, d.current_department_id, d.paired_pc_id,
+                       e.fullname AS employee_name, dep.name AS department_name,
+                       s.ram_gb
+                FROM {$this->table} d
+                LEFT JOIN device_specs s ON d.id = s.device_id
+                LEFT JOIN employees e ON d.current_employee_id = e.id
+                LEFT JOIN departments dep ON d.current_department_id = dep.id
+                {$whereClause}
+                ORDER BY d.id DESC
+                LIMIT {$limit} OFFSET {$offset}";
+
+        return $this->fetchAll($sql, $params);
+    }
+
     public function getTypeCounts(array $filters = []): array {
         [$whereClause, $params] = $this->buildFilterConditions($filters);
         $rows = $this->fetchAll(

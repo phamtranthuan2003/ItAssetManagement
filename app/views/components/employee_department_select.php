@@ -1,4 +1,21 @@
-<div class="employee-department-select dropdown position-relative" data-employee-search-select data-department-select-id="<?= e($employeeDepartmentSelectId) ?>">
+<?php
+$selectedEmployeeOption = null;
+if (isset($selectedEmployeeId) && (int)$selectedEmployeeId > 0) {
+    foreach ($employeeSelectOptions as $employeeOption) {
+        if ((int)$employeeOption['id'] === (int)$selectedEmployeeId) {
+            $selectedEmployeeOption = $employeeOption;
+            break;
+        }
+    }
+}
+?>
+<div
+    class="employee-department-select dropdown position-relative"
+    data-employee-search-select
+    data-department-select-id="<?= e($employeeDepartmentSelectId ?? '') ?>"
+    data-remote-url="<?= url('api/options/employees') ?>"
+    data-remote-label="full"
+    data-remote-status="<?= e($employeeSelectStatus ?? '') ?>">
     <button
         type="button"
         class="<?= e($employeeSelectClass) ?> text-start"
@@ -6,7 +23,9 @@
         aria-label="<?= e($employeeSelectPlaceholder) ?>"
         aria-haspopup="listbox"
         aria-expanded="false">
-        <?= e($employeeSelectPlaceholder) ?>
+        <?= $selectedEmployeeOption
+            ? e($selectedEmployeeOption['fullname'] . ' (' . $selectedEmployeeOption['code'] . ' - ' . $selectedEmployeeOption['department_name'] . ')')
+            : e($employeeSelectPlaceholder) ?>
     </button>
     <select
         name="<?= e($employeeSelectName) ?>"
@@ -17,14 +36,14 @@
         tabindex="-1"
         aria-hidden="true">
         <option value=""><?= e($employeeSelectPlaceholder) ?></option>
-        <?php foreach ($employeeSelectOptions as $employeeOption): ?>
+        <?php if ($selectedEmployeeOption): ?>
             <option
-                value="<?= (int)$employeeOption['id'] ?>"
-                data-department-id="<?= (int)$employeeOption['department_id'] ?>"
-                <?= isset($selectedEmployeeId) && (int)$selectedEmployeeId === (int)$employeeOption['id'] ? 'selected' : '' ?>>
-                <?= e($employeeOption['fullname']) ?> (<?= e($employeeOption['code']) ?> - <?= e($employeeOption['department_name']) ?>)
+                value="<?= (int)$selectedEmployeeOption['id'] ?>"
+                data-department-id="<?= (int)$selectedEmployeeOption['department_id'] ?>"
+                selected>
+                <?= e($selectedEmployeeOption['fullname'] . ' (' . $selectedEmployeeOption['code'] . ' - ' . $selectedEmployeeOption['department_name'] . ')') ?>
             </option>
-        <?php endforeach; ?>
+        <?php endif; ?>
     </select>
     <div class="dropdown-menu w-100 p-2" data-employee-select-menu>
         <input

@@ -59,6 +59,7 @@
                                 $employeeSelectPlaceholder = '-- Chọn nhân viên nhận --';
                                 $employeeSelectOptions = $employees;
                                 $employeeSelectRequired = true;
+                                $employeeSelectStatus = 'working';
                                 require __DIR__ . '/../components/employee_department_select.php';
                                 ?>
                             </div>
@@ -105,6 +106,7 @@
                                         $employeeSelectPlaceholder = '-- Chọn nhân viên đang giữ --';
                                         $employeeSelectOptions = $employees;
                                         $employeeSelectRequired = true;
+                                        $employeeSelectStatus = 'working';
                                         // Lưu tạm để dùng cho fromDepartmentSelect bên dưới, rồi unset
                                         $_fromDepartmentId = $selectedDepartmentId ?? null;
                                         require __DIR__ . '/../components/employee_department_select.php';
@@ -138,6 +140,7 @@
                                         $employeeSelectPlaceholder = '-- Chọn nhân viên mới --';
                                         $employeeSelectOptions = $employees;
                                         $employeeSelectRequired = true;
+                                        $employeeSelectStatus = 'working';
                                         require __DIR__ . '/../components/employee_department_select.php';
                                         ?>
                                     </div>
@@ -165,6 +168,7 @@
                                 $employeeSelectPlaceholder = '-- Chọn nhân viên hoàn trả --';
                                 $employeeSelectOptions = $employees;
                                 $employeeSelectRequired = true;
+                                $employeeSelectStatus = '';
                                 require __DIR__ . '/../components/employee_department_select.php';
                                 ?>
                             </div>
@@ -224,12 +228,22 @@
                                             <button type="button" class="form-select form-select-sm text-start" data-device-select-toggle aria-haspopup="listbox" aria-expanded="false">
                                                 -- Chọn thiết bị --
                                             </button>
-                                            <select name="device_id[]" class="d-none" data-device-select tabindex="-1" aria-hidden="true">
+                                            <select
+                                                name="device_id[]"
+                                                class="d-none"
+                                                data-device-select
+                                                data-remote-url="<?= url('api/options/devices') ?>"
+                                                data-remote-scope="allocated"
+                                                data-remote-employee-select="fromEmployeeSelect"
+                                                tabindex="-1"
+                                                aria-hidden="true">
                                                 <option value="">-- Chọn thiết bị --</option>
                                                 <?php foreach ($allocatedDevices as $dev): ?>
-                                                    <option value="<?= (int)$dev['id'] ?>" data-employee-id="<?= (int)$dev['current_employee_id'] ?>" <?= (int)$selectedDeviceId === (int)$dev['id'] ? 'selected' : '' ?>>
+                                                    <?php if ($selectedDeviceId !== null && (int)$selectedDeviceId === (int)$dev['id']): ?>
+                                                    <option value="<?= (int)$dev['id'] ?>" data-employee-id="<?= (int)$dev['current_employee_id'] ?>" selected>
                                                         STT <?= (int)$dev['id'] ?> - <?= e($dev['type']) ?><?= trim(($dev['brand'] ?? '') . ' ' . ($dev['model'] ?? '')) !== '' ? ' ' . e(trim($dev['brand'] . ' ' . $dev['model'])) : '' ?><?= !empty($dev['paired_pc_id']) ? ' - Ghép PC #' . (int)$dev['paired_pc_id'] : '' ?> - Đang cấp: <?= e($dev['employee_name'] ?? 'Chưa rõ') ?>
                                                     </option>
+                                                    <?php endif; ?>
                                                 <?php endforeach; ?>
                                             </select>
                                             <div class="dropdown-menu w-100 p-2" data-device-select-menu>
@@ -239,25 +253,37 @@
                                             </div>
                                         </div>
                                         <?php else: ?>
-                                        <select name="device_id[]" class="form-select form-select-sm" required <?= $type === 'transfer' ? 'data-transfer-device-select' : '' ?> <?= $type === 'allocation' ? 'data-allocation-device-select' : '' ?>>
+                                        <select
+                                            name="device_id[]"
+                                            class="form-select form-select-sm"
+                                            required
+                                            <?= $type === 'transfer' ? 'data-transfer-device-select' : '' ?>
+                                            <?= $type === 'allocation' ? 'data-allocation-device-select' : '' ?>
+                                            data-remote-url="<?= url('api/options/devices') ?>"
+                                            <?php if ($type === 'allocation'): ?>
+                                                data-remote-scope="in_stock"
+                                            <?php else: ?>
+                                                data-remote-scope="allocated"
+                                                data-remote-employee-select="fromEmployeeSelect"
+                                                data-remote-placeholder-empty="-- Chọn nhân viên bàn giao trước --"
+                                                data-remote-placeholder-ready="-- Chọn thiết bị --"
+                                            <?php endif; ?>>
                                             <option value=""><?= $type === 'transfer' ? '-- Chọn nhân viên bàn giao trước --' : '-- Chọn thiết bị --' ?></option>
                                             <?php if ($type === 'allocation'): ?>
                                                 <?php foreach ($inStockDevices as $dev): ?>
-                                                    <option value="<?= $dev['id'] ?>" data-device-type="<?= e($dev['type']) ?>" <?= (int)$selectedDeviceId === (int)$dev['id'] ? 'selected' : '' ?>>
+                                                    <?php if ($selectedDeviceId !== null && (int)$selectedDeviceId === (int)$dev['id']): ?>
+                                                    <option value="<?= (int)$dev['id'] ?>" data-device-type="<?= e($dev['type']) ?>" selected>
                                                         STT <?= (int)$dev['id'] ?> - <?= e($dev['type']) ?><?= trim(($dev['brand'] ?? '') . ' ' . ($dev['model'] ?? '')) !== '' ? ' ' . e(trim($dev['brand'] . ' ' . $dev['model'])) : '' ?><?= !empty($dev['ram_gb']) ? ' (RAM ' . (int)$dev['ram_gb'] . 'GB)' : '' ?>
                                                     </option>
+                                                    <?php endif; ?>
                                                 <?php endforeach; ?>
                                             <?php elseif ($type === 'transfer'): ?>
                                                 <?php foreach ($allocatedDevices as $dev): ?>
-                                                    <option value="<?= (int)$dev['id'] ?>" data-employee-id="<?= (int)$dev['current_employee_id'] ?>" data-department-id="<?= (int)$dev['current_department_id'] ?>" <?= isset($selectedDeviceId) && (int)$selectedDeviceId === (int)$dev['id'] ? 'selected' : '' ?>>
+                                                    <?php if ($selectedDeviceId !== null && (int)$selectedDeviceId === (int)$dev['id']): ?>
+                                                    <option value="<?= (int)$dev['id'] ?>" data-employee-id="<?= (int)$dev['current_employee_id'] ?>" data-department-id="<?= (int)$dev['current_department_id'] ?>" selected>
                                                         STT <?= (int)$dev['id'] ?> - <?= e($dev['type']) ?><?= trim(($dev['brand'] ?? '') . ' ' . ($dev['model'] ?? '')) !== '' ? ' ' . e(trim($dev['brand'] . ' ' . $dev['model'])) : '' ?><?= !empty($dev['paired_pc_id']) ? ' - Ghép PC #' . (int)$dev['paired_pc_id'] : '' ?> - Đang cấp: <?= e($dev['employee_name'] ?? 'Chưa rõ') ?>
                                                     </option>
-                                                <?php endforeach; ?>
-                                            <?php else: ?>
-                                                <?php foreach ($allocatedDevices as $dev): ?>
-                                                    <option value="<?= $dev['id'] ?>">
-                                                        STT <?= (int)$dev['id'] ?> - <?= e($dev['type']) ?><?= trim(($dev['brand'] ?? '') . ' ' . ($dev['model'] ?? '')) !== '' ? ' ' . e(trim($dev['brand'] . ' ' . $dev['model'])) : '' ?> - Đang cấp: <?= e($dev['employee_name'] ?? 'Chưa rõ') ?>
-                                                    </option>
+                                                    <?php endif; ?>
                                                 <?php endforeach; ?>
                                             <?php endif; ?>
                                         </select>
@@ -293,14 +319,14 @@
                                         </div>
                                         <div class="mt-2 d-none" data-pair-pc-field>
                                             <label class="form-label small fw-semibold mb-1">Ghép màn hình này vào PC đã cấp (không bắt buộc)</label>
-                                            <select name="pair_pc_id[]" class="form-select form-select-sm" data-pair-pc-select>
+                                            <select
+                                                name="pair_pc_id[]"
+                                                class="form-select form-select-sm"
+                                                data-pair-pc-select
+                                                data-remote-url="<?= url('api/options/devices') ?>"
+                                                data-remote-scope="allocated_pc"
+                                                data-remote-employee-select="toEmployeeSelect">
                                                 <option value="">-- Không ghép PC --</option>
-                                                <?php foreach ($allocatedDevices as $pc): ?>
-                                                    <?php if (strcasecmp(trim((string)$pc['type']), 'PC') !== 0) { continue; } ?>
-                                                    <option value="<?= (int)$pc['id'] ?>" data-employee-id="<?= (int)$pc['current_employee_id'] ?>">
-                                                        PC #<?= (int)$pc['id'] ?> - <?= e(trim(($pc['brand'] ?? '') . ' ' . ($pc['model'] ?? ''))) ?> - Đang cấp: <?= e($pc['employee_name'] ?? 'Chưa rõ') ?>
-                                                    </option>
-                                                <?php endforeach; ?>
                                             </select>
                                             <div class="form-text">Dùng khi cấp màn hình thay thế cho màn hình cũ của PC đã cấp cho nhân viên.</div>
                                         </div>
@@ -389,20 +415,7 @@ document.addEventListener('DOMContentLoaded', function () {
             monitorField.classList.toggle('d-none', !isPc);
 
             const pairField = row.querySelector('[data-pair-pc-field]');
-            const pairSelect = row.querySelector('[data-pair-pc-select]');
             if (pairField) pairField.classList.toggle('d-none', !isMonitor);
-            if (pairSelect) {
-                const employeeSelect = document.getElementById('toEmployeeSelect');
-                const employeeId = employeeSelect ? employeeSelect.value : '';
-                Array.from(pairSelect.options).forEach(function (option) {
-                    if (!option.value) return;
-                    option.hidden = !!employeeId && option.dataset.employeeId !== employeeId;
-                });
-                const currentOption = pairSelect.selectedOptions[0];
-                if (currentOption && currentOption.hidden) {
-                    pairSelect.value = '';
-                }
-            }
 
             const selectedCount = row.querySelectorAll('[data-paired-monitor-option]:checked').length;
             const countBadge = row.querySelector('[data-paired-monitor-count]');
@@ -448,7 +461,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 const searchInput = clone.querySelector('[data-device-search-input]');
                 if (searchInput) searchInput.value = '';
                 container.appendChild(clone);
-                filterTransferDeviceSelect(clone.querySelector('[data-transfer-device-select]'));
                 container.dispatchEvent(new CustomEvent('revocation-device-row-added', { detail: clone }));
                 updateAllocationRows();
             }
@@ -483,47 +495,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const fromEmployeeSelect = document.getElementById('fromEmployeeSelect');
-    function filterTransferDeviceSelect(select) {
-        if (!select) return;
-
-        const employeeId = fromEmployeeSelect ? fromEmployeeSelect.value : '';
-        const currentValue = select.value; // Giữ lại value đang chọn
-        select.options[0].textContent = employeeId
-            ? '-- Chọn thiết bị --'
-            : '-- Chọn nhân viên bàn giao trước --';
-
-        Array.from(select.options).slice(1).forEach(function (option) {
-            option.hidden = !employeeId || option.dataset.employeeId !== employeeId;
-        });
-
-        // Nếu option đang chọn bị ẩn thì reset, ngược lại giữ nguyên
-        if (currentValue) {
-            const selectedOpt = Array.from(select.options).find(o => o.value === currentValue);
-            if (!selectedOpt || selectedOpt.hidden) {
-                select.value = '';
-            } else {
-                select.value = currentValue;
-            }
-        }
-    }
-
     if (fromEmployeeSelect) {
         fromEmployeeSelect.addEventListener('change', function () {
-            container.querySelectorAll('[data-transfer-device-select]').forEach(filterTransferDeviceSelect);
-        });
-        const fromDepartmentSelect = document.getElementById('fromDepartmentSelect');
-        if (fromDepartmentSelect) {
-            fromDepartmentSelect.addEventListener('change', function () {
-                setTimeout(function () {
-                    container.querySelectorAll('[data-transfer-device-select]').forEach(filterTransferDeviceSelect);
-                }, 0);
+            container.querySelectorAll('[data-transfer-device-select]').forEach(function (select) {
+                select.value = '';
             });
-        }
-        // Khi load trang: lọc thiết bị theo nhân viên đã được pre-select (nếu có)
-        container.querySelectorAll('[data-transfer-device-select]').forEach(filterTransferDeviceSelect);
+        });
     }
 });
 </script>
 <?php if ($type === 'revocation'): ?>
-<script src="<?= asset('js/revocation-device-select.js') ?>"></script>
+<script src="<?= asset('js/revocation-device-select.js?v=2') ?>"></script>
 <?php endif; ?>
