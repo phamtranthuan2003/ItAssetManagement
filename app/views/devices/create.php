@@ -26,7 +26,7 @@
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">STT</label>
                             <input type="text" class="form-control fw-semibold" value="<?= (int)$nextDeviceId ?>" readonly>
-                            <div class="form-text small">STT được cấp tự động khi lưu; thiết bị mới đứng đầu danh sách.</div>
+                            <div class="form-text small">STT dự kiến của thiết bị sắp thêm.</div>
                         </div>
 
                         <div class="col-md-4">

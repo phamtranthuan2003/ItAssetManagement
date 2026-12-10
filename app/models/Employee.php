@@ -200,6 +200,23 @@ class Employee extends Model {
     }
 
     /**
+     * STT (ID) dự kiến của nhân viên sắp được thêm
+     */
+    public function nextId(): int {
+        $row = $this->fetch(
+            "SELECT AUTO_INCREMENT FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table",
+            ['table' => $this->table]
+        );
+        $next = (int)($row['AUTO_INCREMENT'] ?? 0);
+        if ($next > 0) {
+            return $next;
+        }
+        $fallback = $this->fetch("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM {$this->table}");
+        return max(1, (int)($fallback['next_id'] ?? 1));
+    }
+
+    /**
      * Xóa nhân viên (chỉ khi không còn giữ thiết bị nào)
      */
     public function delete(int $id): bool {

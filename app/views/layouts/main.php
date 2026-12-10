@@ -189,7 +189,7 @@ $homeUrl = url(Auth::hasPermission('dashboard.view') ? 'dashboard' : Auth::landi
 <!-- Bootstrap 5 Bundle JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Main Custom JS -->
-<script src="<?= asset('js/main.js?v=10') ?>"></script>
+<script src="<?= asset('js/main.js?v=11') ?>"></script>
 <script src="<?= asset('js/employee-department-select.js?v=5') ?>"></script>
 <script src="<?= asset('js/filter-controls.js?v=4') ?>"></script>
 </body>

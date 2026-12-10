@@ -183,8 +183,8 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">STT</label>
-                        <input type="text" class="form-control" value="Tự động" readonly>
-                        <div class="form-text">STT sẽ được đánh số tự động trong danh sách sau khi thêm.</div>
+                        <input type="text" class="form-control" value="<?= (int)$nextEmployeeId ?>" readonly>
+                        <div class="form-text">STT dự kiến của nhân viên sắp thêm.</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>

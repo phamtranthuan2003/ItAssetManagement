@@ -53,6 +53,7 @@ class EmployeeController extends Controller {
             'page'        => $page,
             'totalPages'  => $totalPages,
             'totalEmployees' => $totalEmployees,
+            'nextEmployeeId' => $this->empModel->nextId(),
             'returnTo'    => 'employees?' . http_build_query(array_merge($filters, ['page' => $page]))
         ]);
     }

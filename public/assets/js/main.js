@@ -358,6 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
             select.classList.add('d-none');
             select.setAttribute('aria-hidden', 'true');
             select.tabIndex = -1;
+            const modalHost = select.closest('.modal');
 
             const isSmall = select.classList.contains('form-select-sm');
             const toggle = document.createElement('button');
@@ -374,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<div class="ss-search-wrap"><i class="bi bi-search"></i>' +
                 '<input type="search" class="ss-search" placeholder="Tìm kiếm..." autocomplete="off" aria-label="Tìm kiếm lựa chọn"></div>' +
                 '<div class="ss-options" role="listbox"></div>';
-            document.body.appendChild(menu);
+            (modalHost || document.body).appendChild(menu);
 
             const label = toggle.querySelector('.ss-label');
             const searchInput = menu.querySelector('.ss-search');
@@ -789,6 +790,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 close();
             }, true);
             window.addEventListener('resize', close);
+            if (modalHost) {
+                modalHost.addEventListener('hidden.bs.modal', close);
+            }
 
             applyRemotePlaceholder();
             updateLabel();
